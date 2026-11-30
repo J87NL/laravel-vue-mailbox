@@ -13,6 +13,7 @@ return [
     'fetch_older' => 'Oudere berichten ophalen',
     'fetching_older' => 'Bezig met ophalen…',
     'flagged' => 'Gemarkeerd',
+    'folders' => 'Mappen',
     'has_attachments' => 'Heeft bijlagen',
     'message_frame_title' => 'Bericht',
     'more_actions' => 'Meer acties',

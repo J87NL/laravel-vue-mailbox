@@ -13,6 +13,7 @@ return [
     'fetch_older' => 'Fetch older messages',
     'fetching_older' => 'Fetching…',
     'flagged' => 'Flagged',
+    'folders' => 'Folders',
     'has_attachments' => 'Has attachments',
     'message_frame_title' => 'Message',
     'more_actions' => 'More actions',

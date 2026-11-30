@@ -148,12 +148,14 @@ Columns, the spam badge and the "Voorstellen" filter, bulk actions and row styli
 
 Below the `md` breakpoint (768 px) the folder page switches to a mail-app layout. The desktop layout does not change.
 
-- **Header**: the folder name is a native select of the folders of the mailbox ("Postvak IN (3) ▾", with the unread
-  count), the mailbox address is one truncated muted line, and next to it sit one "⋯" overflow menu and the "Nieuw"
-  button. The menu lists Vernieuwen, Oudere berichten ophalen (when there is older mail), Selecteren (for writers),
+- **Header**: the folder name ("Postvak IN ▾", or the mailbox name when no folder is open) opens a drawer with the
+  whole folder tree of the mailbox (nested folders indented, unread counts, the "Niet gesynct" label), the address
+  book and "Map toevoegen" (component `FolderSheet`). Choosing a folder closes it; Esc, the close button and a tap
+  next to it do too. The mailbox address is one truncated muted line, and next to it sit one "⋯" overflow menu and the
+  "Nieuw" button. The menu lists Vernieuwen, Oudere berichten ophalen (when there is older mail), Selecteren (for writers),
   Adresboek, Instellingen (for managers), the in-tab notifications toggle (unless switched off), the items your app
   adds through the [mailbox menu](../frontend/components.md#mailbox-menu) and, with the mailbox switcher on, "Naar
-  {mailbox}" for every other mailbox. The sidebar with the folders is hidden.
+  {mailbox}" for every other mailbox. The sidebar with the folders is hidden; the drawer replaces it.
 - **List**: `MessagesTable` uses the TableBuilder tile layout below `md` (`gridBelow('md')`) and the page fills the
   `tile` slot with a two-line list item: the sender (bold when unread, with a dot before it) and the short date on the
   first line, the subject with the paperclip, flag, answered mark, spam badge and conversation count on the second,

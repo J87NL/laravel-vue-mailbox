@@ -7,6 +7,7 @@ import TableBuilder from '@table-builder/components/TableBuilder.vue'
 import { useMailboxConfirm } from '@mailbox/confirm'
 import type { TableData } from '@table-builder/types/table-builder'
 import FolderList from '@mailbox/components/FolderList.vue'
+import FolderSheet from '@mailbox/components/FolderSheet.vue'
 import NotificationToggle from '@mailbox/components/NotificationToggle.vue'
 import OverflowMenu from '@mailbox/components/OverflowMenu.vue'
 import { useMailboxMenu, type MailboxMenuItem } from '@mailbox/menu'
@@ -200,21 +201,6 @@ const menuItems = computed((): MailboxMenuItem[] => {
     return items
 })
 
-function folderOption(item: MailboxFolder): string {
-    const label = `${'\u00a0'.repeat(item.depth * 2)}${item.label}`
-
-    return item.unseen > 0 ? `${label} (${item.unseen})` : label
-}
-
-function switchFolder(event: Event): void {
-    const id = Number((event.target as HTMLSelectElement).value)
-    const target = props.folders.find((item) => item.id === id)
-
-    if (target?.url) {
-        router.visit(target.url)
-    }
-}
-
 function isUnread(row: Record<string, unknown>): boolean {
     if (row.thread_unseen !== null && row.thread_unseen !== undefined) {
         return Number(row.thread_unseen) > 0
@@ -367,20 +353,15 @@ function switchMailbox(event: Event): void {
                 </template>
                 <template v-else>
                     <div class="min-w-0 flex-1">
-                        <h1 class="min-w-0 text-xl font-semibold">
-                            <label v-if="folder && folders.length" class="relative flex min-w-0 items-center">
-                                <span class="sr-only">{{ t('folder') }}</span>
-                                <select
-                                    :value="folder.id"
-                                    class="min-w-0 max-w-full appearance-none truncate border-0 bg-transparent py-0 pr-6 pl-0 text-xl font-semibold text-inherit focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400"
-                                    data-mailbox-folder-select
-                                    @change="switchFolder"
-                                >
-                                    <option v-for="item in folders" :key="item.id" :value="item.id">{{ folderOption(item) }}</option>
-                                </select>
-                                <span class="pointer-events-none -ml-5 text-base" aria-hidden="true">▾</span>
-                            </label>
-                            <span v-else class="block truncate">{{ folder?.label ?? mailbox.name }}</span>
+                        <h1 class="min-w-0">
+                            <FolderSheet
+                                :active-id="folder?.id"
+                                :contacts-url="contactsUrl"
+                                :folder-form="folderForm"
+                                :folders="folders"
+                                :label="folder?.label ?? mailbox.name"
+                                :mailbox="mailbox"
+                            />
                         </h1>
                         <p :class="[ui.muted, 'truncate']">{{ mailbox.email }}</p>
                     </div>

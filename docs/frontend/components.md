@@ -76,6 +76,14 @@ message, the other actions go to the folder.
 | `variant` | `'toolbar' \| 'bar'` | `toolbar` (default): every control as above. `bar`: the compact bottom bar of the phone layout, with Reply, Forward, Archive and Delete as icon buttons and the other actions in an `OverflowMenu` |
 | `extraItems` | `MailboxMenuItem[]` | Extra entries for the overflow menu of the `bar` variant |
 
+## FolderSheet
+
+`@mailbox/components/FolderSheet.vue` is the folder drawer of the phone layout: a button with the current folder name
+that opens a `role="dialog"` drawer (teleported to `<body>`, `z-40`) with the `FolderList`, the address book link and,
+with `folderForm`, the form to add a folder. Props: `folders`, `activeId`, `label`, `mailbox`, `contactsUrl` and
+`folderForm`. It closes when `activeId` changes, on Esc and on a tap outside, and locks page scrolling while open.
+`FolderList` marks the open folder with `aria-current="page"`.
+
 ## OverflowMenu
 
 `@mailbox/components/OverflowMenu.vue` is the "⋯" button of the phone layouts. It takes `items: MailboxMenuItem[]` and

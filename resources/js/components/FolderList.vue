@@ -23,6 +23,7 @@ const { t } = useMailboxTranslations()
                     ? 'bg-gray-900/10 font-medium text-gray-900 dark:bg-white/15 dark:text-white'
                     : 'text-gray-700 hover:bg-gray-900/5 hover:text-gray-900 dark:text-gray-200 dark:hover:bg-white/10 dark:hover:text-white'
             "
+            :aria-current="folder.id === activeId ? 'page' : undefined"
             :title="folder.syncs ? undefined : t('not_synced_hint')"
             :style="{ paddingLeft: `${0.5 + folder.depth * 0.75}rem` }"
         >
