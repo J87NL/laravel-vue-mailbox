@@ -130,7 +130,7 @@ Below `md` the message view is a full-screen page:
   adresboek (`MessageActions` with `variant="bar"`). Delete asks for confirmation or a choice exactly as on desktop.
 
 The desktop toolbar, Full screen button and history stay as they are from `md` up; the conversation list moves below
-the message on a phone.
+the message on a phone. Actions a host adds through the `actions` slot show in a row below the message on a phone.
 
 ## Full screen
 

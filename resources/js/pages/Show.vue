@@ -165,7 +165,7 @@ function addresses(list: MailAddress[] | null): string {
 <template>
     <Head :title="message.subject ?? t('no_subject')" />
 
-    <div class="flex h-full flex-1 gap-4 p-4 max-md:pb-[calc(5rem+env(safe-area-inset-bottom))]">
+    <div class="flex h-full flex-1 gap-4 p-4" :class="{ 'max-md:pb-24': composeUrl || actionsUrl || contactUrl }">
         <aside class="hidden w-60 shrink-0 md:block">
             <FolderList :folders="folders" />
         </aside>
@@ -287,16 +287,20 @@ function addresses(list: MailAddress[] | null): string {
 
                 <ul v-if="attachments.length" class="mt-4 flex flex-wrap gap-2" :aria-label="t('attachments')">
                     <li v-for="attachment in attachments" :key="attachment.url" class="min-w-0 max-w-full">
-                        <a :href="attachment.url" :class="[ui.button, 'max-w-full min-h-10 rounded-full']" data-mailbox-attachment>
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" /></svg>
+                        <a :href="attachment.url" :class="[ui.button, 'max-w-full max-md:min-h-10 max-md:rounded-full']" data-mailbox-attachment>
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 md:hidden" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" /></svg>
                             <span class="min-w-0 truncate">{{ attachment.filename ?? t('attachment') }}</span>
                         </a>
                     </li>
                 </ul>
 
+                <div v-if="$slots.actions" :class="[ui.toolbar, 'mt-4 md:hidden']" data-mailbox-mobile-host-actions>
+                    <slot name="actions" />
+                </div>
+
                 <label v-if="actionsUrl" class="mt-4 block md:hidden">
                     <span class="sr-only">{{ t('move_placeholder') }}</span>
-                    <select v-model="moveTarget" :class="[ui.select, 'w-full min-h-10']" data-mailbox-mobile-move @change="move">
+                    <select v-model="moveTarget" :class="[ui.select, 'w-full min-h-10 max-md:text-base']" data-mailbox-mobile-move @change="move">
                         <option value="">{{ t('move_placeholder') }}</option>
                         <option v-for="folder in folders" :key="folder.id" :value="folder.id">{{ "\u00a0".repeat(folder.depth * 2) }}{{ folder.label }}</option>
                     </select>

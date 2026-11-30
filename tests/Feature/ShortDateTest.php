@@ -23,7 +23,25 @@ it('formats a date the way a mail app does', function (string $locale, string $s
     'last year' => ['nl', '2025-11-24 10:00', '24-11-2025'],
     'weekday in English' => ['en', '2026-11-29 12:00', 'Su'],
     'month in English' => ['en', '2026-03-05 12:00', '5 Mar'],
+    'later today by a sender clock ahead' => ['nl', '2026-11-30 21:00', '21:00'],
+    'tomorrow by a sender clock ahead' => ['nl', '2026-12-01 09:00', '1 dec'],
 ]);
+
+it('shows the weekday across the turn of the year', function (): void {
+    app()->setLocale('nl');
+    $this->travelTo(CarbonImmutable::parse('2027-01-02 10:00', 'Europe/Amsterdam'));
+
+    expect(ShortDate::format(CarbonImmutable::parse('2026-12-28 10:00', 'Europe/Amsterdam')))->toBe('ma')
+        ->and(ShortDate::format(CarbonImmutable::parse('2026-12-26 10:00', 'Europe/Amsterdam')))->toBe('26-12-2026');
+});
+
+it('counts days in the display timezone around a daylight saving change', function (): void {
+    app()->setLocale('nl');
+    $this->travelTo(CarbonImmutable::parse('2026-11-01 00:30', 'Europe/Amsterdam'));
+
+    expect(ShortDate::format(CarbonImmutable::parse('2026-10-25 23:30', 'UTC')))->toBe('ma')
+        ->and(ShortDate::format(CarbonImmutable::parse('2026-10-25 22:30', 'UTC')))->toBe('25 okt');
+});
 
 it('uses the display timezone to decide what today is', function (): void {
     app()->setLocale('nl');

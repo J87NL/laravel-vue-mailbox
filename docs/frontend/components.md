@@ -81,8 +81,10 @@ message, the other actions go to the folder.
 `@mailbox/components/FolderSheet.vue` is the folder drawer of the phone layout: a button with the current folder name
 that opens a `role="dialog"` drawer (teleported to `<body>`, `z-40`) with the `FolderList`, the address book link and,
 with `folderForm`, the form to add a folder. Props: `folders`, `activeId`, `label`, `mailbox`, `contactsUrl` and
-`folderForm`. It closes when `activeId` changes, on Esc and on a tap outside, and locks page scrolling while open.
-`FolderList` marks the open folder with `aria-current="page"`.
+`folderForm`. It closes when a folder or the address book is chosen, on the close button, Esc, a tap outside and when
+the viewport grows to `md`. While open it locks page scrolling, makes the rest of the page `inert` and focuses the open
+folder. A failed "Map toevoegen" keeps the drawer open with the error (`preserveState: 'errors'`). `FolderList` marks
+the open folder with `aria-current="page"` and emits `navigate` on a plain click of a folder.
 
 ## OverflowMenu
 

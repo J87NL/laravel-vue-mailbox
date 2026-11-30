@@ -9,7 +9,7 @@ use J87NL\Mailbox\Support\DisplayTime;
 
 final class ShortDate
 {
-    public const int WEEKDAY_DAYS = 6;
+    private const int WEEKDAY_DAYS = 6;
 
     public static function format(?CarbonInterface $date): string
     {

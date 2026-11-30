@@ -8,7 +8,19 @@ defineProps<{
     activeId?: number
 }>()
 
+const emit = defineEmits<{
+    navigate: []
+}>()
+
 const { t } = useMailboxTranslations()
+
+function navigate(event: MouseEvent): void {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+        return
+    }
+
+    emit('navigate')
+}
 </script>
 
 <template>
@@ -17,6 +29,7 @@ const { t } = useMailboxTranslations()
             v-for="folder in folders"
             :key="folder.id"
             :href="folder.url"
+            @click="navigate"
             class="flex items-center justify-between rounded-md px-2 py-1.5 transition-colors"
             :class="
                 folder.id === activeId

@@ -165,7 +165,9 @@ Below the `md` breakpoint (768 px) the folder page switches to a mail-app layout
 - **Toolbar**: full-width search with the filter as an icon button. The column picker and the sort select are hidden.
 - **Selection**: rows have no checkboxes until the user picks Selecteren in the menu or long-presses a row (500 ms,
   touch only). In selection mode a tap toggles a row, the title reads "Selecteren" and "Klaar" ends it and clears the
-  selection. The TableBuilder bulk actions bar is hidden until at least one row is selected and then sticks to the
+  selection, also on other pages of the list. A selection made on a wider screen opens selection mode when the screen
+  gets narrower, and Selecteren is not offered in an empty folder. The TableBuilder bulk actions bar is hidden until at
+  least one row is selected and then sticks to the
   bottom of the screen, above the home indicator (`env(safe-area-inset-bottom)`).
 
 The layout uses only the TableBuilder's public slots and data attributes (`data-testid="table-tile"`,

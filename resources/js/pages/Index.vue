@@ -139,7 +139,7 @@ onBeforeUnmount(() => {
     clearTimeout(olderReload)
 })
 
-const MOBILE_QUERY = '(max-width: 767.98px)'
+const MOBILE_QUERY = '(width < 48rem)'
 
 const LONG_PRESS_MS = 500
 
@@ -157,13 +157,14 @@ const notifications = useMailboxNotifications({
 const list = ref<HTMLElement | null>(null)
 const mobile = ref(false)
 const selecting = ref(false)
+const tableKey = ref(0)
 
 let media: MediaQueryList | null = null
 let pressTimer: ReturnType<typeof setTimeout> | undefined
 let pressStart: { x: number, y: number } | null = null
 let suppressClick = false
 
-const canSelect = computed(() => (props.table?.bulkActions?.length ?? 0) > 0)
+const canSelect = computed(() => (props.table?.bulkActions?.length ?? 0) > 0 && (props.table?.data?.length ?? 0) > 0)
 
 const otherMailboxes = computed(() => props.mailboxes.filter((item) => item.id !== props.mailbox.id && item.url))
 
@@ -188,8 +189,8 @@ const menuItems = computed((): MailboxMenuItem[] => {
         items.push({ key: 'settings', label: t('settings'), href: props.settingsUrl })
     }
 
-    if (notifications.state.value === 'on' || notifications.state.value === 'off') {
-        items.push({ key: 'notifications', label: notifications.label.value, onSelect: notifications.toggle })
+    if (notifications.state.value !== 'unavailable') {
+        items.push({ key: 'notifications', label: notifications.label.value, disabled: notifications.state.value === 'blocked', onSelect: notifications.toggle })
     }
 
     items.push(...hostMenu())
@@ -225,8 +226,12 @@ function startSelecting(): void {
     selecting.value = true
 }
 
+function hasSelection(): boolean {
+    return Boolean(list.value?.querySelector('[data-bulk-actions-bar] button:not(:disabled)'))
+}
+
 function stopSelecting(): void {
-    list.value?.querySelectorAll<HTMLElement>('[data-tile-checkbox][data-state="checked"]').forEach((checkbox) => checkbox.click())
+    tableKey.value++
     selecting.value = false
 }
 
@@ -237,6 +242,7 @@ function cancelPress(): void {
 }
 
 function onPointerDown(event: PointerEvent): void {
+    cancelPress()
     suppressClick = false
 
     const tile = tileOf(event.target)
@@ -248,7 +254,6 @@ function onPointerDown(event: PointerEvent): void {
     pressStart = { x: event.clientX, y: event.clientY }
     pressTimer = setTimeout(() => {
         pressTimer = undefined
-        suppressClick = true
         selecting.value = true
 
         const checkbox = checkboxOf(tile)
@@ -256,6 +261,8 @@ function onPointerDown(event: PointerEvent): void {
         if (checkbox && checkbox.getAttribute('data-state') !== 'checked') {
             checkbox.click()
         }
+
+        suppressClick = true
     }, LONG_PRESS_MS)
 }
 
@@ -293,10 +300,7 @@ function onContextMenu(event: MouseEvent): void {
 
 function onMediaChange(): void {
     mobile.value = media?.matches ?? false
-
-    if (!mobile.value) {
-        selecting.value = false
-    }
+    selecting.value = mobile.value && hasSelection()
 }
 
 onMounted(() => {
@@ -417,7 +421,7 @@ function switchMailbox(event: Event): void {
                 @pointercancel="cancelPress"
                 @contextmenu="onContextMenu"
             >
-                <TableBuilder :table="table" :only="['table', 'folders']" :confirm="confirm" grid-class="grid-cols-1">
+                <TableBuilder :key="tableKey" :table="table" :only="['table', 'folders']" :confirm="confirm" grid-class="grid-cols-1">
                     <template #tile="{ row }">
                         <div class="flex min-w-0 items-center gap-2" data-mailbox-row-top>
                             <span
@@ -430,7 +434,7 @@ function switchMailbox(event: Event): void {
                             <span class="shrink-0 text-xs font-normal text-gray-500 dark:text-gray-400" data-mailbox-row-date>{{ shortDate(row) }}</span>
                         </div>
                         <div class="mt-0.5 flex min-w-0 items-center pl-4 text-sm" data-mailbox-row-subject>
-                            <span class="min-w-0 flex-1 truncate" v-html="row.subject" />
+                            <span class="min-w-0 flex-1 truncate font-normal" v-html="row.subject" />
                         </div>
                     </template>
                 </TableBuilder>
@@ -440,7 +444,7 @@ function switchMailbox(event: Event): void {
 </template>
 
 <style>
-@media (max-width: 767.98px) {
+@media (width < 48rem) {
     .vue-mailbox-list [data-testid="table-columns"],
     .vue-mailbox-list [data-table-sort] {
         display: none;
@@ -471,7 +475,7 @@ function switchMailbox(event: Event): void {
         display: none;
     }
 
-    .vue-mailbox-list:not(:has([data-tile-checkbox][data-state="checked"])) [data-bulk-actions-bar] {
+    .vue-mailbox-list [data-bulk-actions-bar]:has(button:disabled) {
         display: none;
     }
 
@@ -487,8 +491,8 @@ function switchMailbox(event: Event): void {
         padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
     }
 
-    .vue-mailbox-list:has([data-tile-checkbox][data-state="checked"]) {
-        padding-bottom: 5rem;
+    .vue-mailbox-list:has([data-bulk-actions-bar] button:not(:disabled)) {
+        padding-bottom: calc(5rem + env(safe-area-inset-bottom));
     }
 }
 </style>

@@ -30,7 +30,7 @@ final class MessagesTable extends MailboxTable
 {
     public const NAME = 'messages';
 
-    public const SHORT_DATE = 'received_short';
+    public const string SHORT_DATE = 'received_short';
 
     public function __construct(
         private readonly MailboxFolder $folder,

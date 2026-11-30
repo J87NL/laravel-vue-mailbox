@@ -148,7 +148,7 @@ async function insertTemplate(): Promise<void> {
 </template>
 
 <style>
-@media (max-width: 767.98px) {
+@media (width < 48rem) {
     .vue-mailbox-compose .tox .tox-toolbar,
     .vue-mailbox-compose .tox .tox-toolbar__primary,
     .vue-mailbox-compose .tox .tox-toolbar__overflow {

@@ -9,7 +9,8 @@ Run `composer update j87nl/laravel-vue-mailbox` and read the section for every v
   phone layout; from 768 px up nothing changes. Tailwind must scan the package's `resources/js` (it already does when
   you followed the installation), because the pages use `max-md:` variants.
 - An app with copied pages keeps its old layout. To adopt the phone layout, copy `Index.vue`, `Show.vue`,
-  `Compose.vue`, `MessageActions.vue`, `FolderSheet.vue`, `FolderList.vue` and `OverflowMenu.vue` again, see [On a phone](pages/folders.md#on-a-phone).
+  `Compose.vue`, `MessageActions.vue`, `FolderSheet.vue`, `FolderList.vue` and `OverflowMenu.vue` again, see
+  [On a phone](pages/folders.md#on-a-phone).
 - New optional config key `browser_notifications` (default `true`). Apps that send Web Push themselves set it to
   `false` and add their own entry with the [mailbox menu](frontend/components.md#mailbox-menu).
 - Nothing to publish or migrate.

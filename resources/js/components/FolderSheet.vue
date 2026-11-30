@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3'
-import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import Form from '@form-builder/components/Form.vue'
 import type { FormSchema } from '@form-builder/types/form-builder'
 import FolderList from './FolderList.vue'
@@ -8,7 +8,7 @@ import { useMailboxTranslations } from '../translations'
 import type { MailboxFolder, MailboxSummary } from '../types'
 import { ui } from '../ui'
 
-const props = defineProps<{
+defineProps<{
     activeId?: number
     contactsUrl: string
     folderForm: FormSchema | null
@@ -19,16 +19,46 @@ const props = defineProps<{
 
 const { t } = useMailboxTranslations()
 
+const DESKTOP_QUERY = '(width >= 48rem)'
+
 const open = ref(false)
+const overlay = ref<HTMLElement | null>(null)
 const panel = ref<HTMLElement | null>(null)
 const trigger = ref<HTMLButtonElement | null>(null)
+
+let inerted: HTMLElement[] = []
+let media: MediaQueryList | null = null
+
+function inertOutside(root: HTMLElement): void {
+    inerted = Array.from(document.body.children)
+        .filter((element): element is HTMLElement => element instanceof HTMLElement && element !== root && !element.inert)
+
+    inerted.forEach((element) => {
+        element.inert = true
+    })
+}
+
+function releaseOutside(): void {
+    inerted.forEach((element) => {
+        element.inert = false
+    })
+    inerted = []
+}
 
 async function show(): Promise<void> {
     open.value = true
     document.body.style.overflow = 'hidden'
+    document.addEventListener('keydown', onKeydown)
 
     await nextTick()
-    panel.value?.querySelector<HTMLElement>('a[aria-current="page"], a')?.focus()
+
+    if (overlay.value) {
+        inertOutside(overlay.value)
+    }
+
+    const current = panel.value?.querySelector<HTMLElement>('a[aria-current="page"]') ?? panel.value?.querySelector<HTMLElement>('a')
+
+    ;(current ?? panel.value)?.focus()
 }
 
 function close(focusTrigger = true): void {
@@ -38,17 +68,39 @@ function close(focusTrigger = true): void {
 
     open.value = false
     document.body.style.overflow = ''
+    document.removeEventListener('keydown', onKeydown)
+    releaseOutside()
 
-    if (focusTrigger) {
+    if (focusTrigger && !media?.matches) {
         trigger.value?.focus()
     }
 }
 
-watch(() => props.activeId, () => close(false))
+function onKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Escape' && open.value) {
+        event.stopPropagation()
+        close()
+    }
+}
+
+function onMediaChange(): void {
+    if (media?.matches) {
+        close(false)
+    }
+}
+
+onMounted(() => {
+    media = window.matchMedia(DESKTOP_QUERY)
+    media.addEventListener('change', onMediaChange)
+})
 
 onBeforeUnmount(() => {
+    media?.removeEventListener('change', onMediaChange)
+    document.removeEventListener('keydown', onKeydown)
+
     if (open.value) {
         document.body.style.overflow = ''
+        releaseOutside()
     }
 })
 </script>
@@ -69,14 +121,15 @@ onBeforeUnmount(() => {
     </button>
 
     <Teleport to="body">
-        <div v-if="open" class="fixed inset-0 z-40 flex" @keydown.esc.stop="close()">
+        <div v-if="open" ref="overlay" class="fixed inset-0 z-40 flex md:hidden">
             <button type="button" class="absolute inset-0 bg-black/40" :aria-label="t('close')" tabindex="-1" @click="close()" />
             <div
                 ref="panel"
                 role="dialog"
                 aria-modal="true"
                 :aria-label="t('folders')"
-                class="relative flex h-full w-[85vw] max-w-xs flex-col gap-4 overflow-y-auto bg-white px-3 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] text-gray-900 shadow-xl dark:bg-gray-900 dark:text-gray-100"
+                tabindex="-1"
+                class="relative flex h-full w-[85vw] max-w-xs flex-col gap-4 overflow-y-auto bg-white px-3 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] text-gray-900 shadow-xl focus:outline-none dark:bg-gray-900 dark:text-gray-100"
                 data-mailbox-folder-sheet
             >
                 <div class="flex items-start justify-between gap-2 px-2">
@@ -89,7 +142,7 @@ onBeforeUnmount(() => {
                     </button>
                 </div>
 
-                <FolderList :folders="folders" :active-id="activeId" class="[&_a]:min-h-11 [&_a]:text-base" @click="close(false)" />
+                <FolderList :folders="folders" :active-id="activeId" class="[&_a]:min-h-11 [&_a]:text-base" @navigate="close(false)" />
 
                 <Link :href="contactsUrl" class="flex min-h-11 items-center rounded-md px-2 text-base text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800" @click="close(false)">
                     {{ t('contacts') }}
@@ -98,7 +151,7 @@ onBeforeUnmount(() => {
                 <details v-if="folderForm" class="px-2 text-sm">
                     <summary class="flex min-h-11 cursor-pointer items-center text-gray-500 dark:text-gray-400">{{ t('add_folder') }}</summary>
                     <div class="mt-2">
-                        <Form :schema="folderForm" />
+                        <Form :schema="folderForm" :options="{ preserveState: 'errors' }" />
                     </div>
                 </details>
             </div>

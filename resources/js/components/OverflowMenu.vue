@@ -42,8 +42,44 @@ function select(item: MailboxMenuItem): void {
         return
     }
 
-    close()
-    void item.onSelect?.()
+    close(true)
+
+    const result = item.onSelect?.()
+
+    if (result instanceof Promise) {
+        result.catch((error: unknown) => {
+            console.error(error)
+        })
+    }
+}
+
+function focusAt(position: 'first' | 'last'): void {
+    const items = menuItems()
+
+    items[position === 'first' ? 0 : items.length - 1]?.focus()
+}
+
+function onEscape(event: KeyboardEvent): void {
+    if (!open.value) {
+        return
+    }
+
+    event.stopPropagation()
+    close(true)
+}
+
+function onFocusOut(event: FocusEvent): void {
+    const next = event.relatedTarget
+
+    if (open.value && next instanceof Node && root.value && !root.value.contains(next)) {
+        close()
+    }
+}
+
+async function openWithKeyboard(): Promise<void> {
+    if (!open.value) {
+        await toggle()
+    }
 }
 
 function move(step: number): void {
@@ -75,7 +111,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div v-if="items.length" ref="root" class="relative" @keydown.esc.stop="close(true)">
+    <div v-if="items.length" ref="root" class="relative" @keydown.esc="onEscape" @focusout="onFocusOut">
         <button
             ref="trigger"
             type="button"
@@ -86,6 +122,7 @@ onBeforeUnmount(() => {
             :title="t('more_actions')"
             data-mailbox-overflow
             @click="toggle"
+            @keydown.down.prevent="openWithKeyboard"
         >
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" /></svg>
         </button>
@@ -97,6 +134,8 @@ onBeforeUnmount(() => {
             class="absolute right-0 z-30 mt-1 min-w-52 max-w-[calc(100vw-2rem)] overflow-hidden rounded-md border border-gray-200 bg-white py-1 text-sm text-gray-900 shadow-lg dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
             @keydown.down.prevent="move(1)"
             @keydown.up.prevent="move(-1)"
+            @keydown.home.prevent="focusAt('first')"
+            @keydown.end.prevent="focusAt('last')"
         >
             <template v-for="item in items" :key="item.key">
                 <Link
