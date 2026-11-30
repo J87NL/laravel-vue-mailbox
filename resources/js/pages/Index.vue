@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3'
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import Form from '@form-builder/components/Form.vue'
 import type { FormSchema } from '@form-builder/types/form-builder'
 import TableBuilder from '@table-builder/components/TableBuilder.vue'
@@ -222,17 +222,26 @@ function tileOf(target: EventTarget | null): Element | null {
     return target instanceof Element ? target.closest('[data-testid="table-tile"]') : null
 }
 
-function startSelecting(): void {
+async function startSelecting(): Promise<void> {
     selecting.value = true
+
+    await nextTick()
+    document.querySelector<HTMLElement>('[data-mailbox-selection-done]')?.focus()
 }
 
 function hasSelection(): boolean {
     return Boolean(list.value?.querySelector('[data-bulk-actions-bar] button:not(:disabled)'))
 }
 
-function stopSelecting(): void {
-    tableKey.value++
+async function stopSelecting(): Promise<void> {
+    if (hasSelection()) {
+        tableKey.value++
+    }
+
     selecting.value = false
+
+    await nextTick()
+    document.querySelector<HTMLElement>('[data-mailbox-folder-sheet-toggle]')?.focus()
 }
 
 function cancelPress(): void {

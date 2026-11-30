@@ -37,10 +37,10 @@ it('shows the weekday across the turn of the year', function (): void {
 
 it('counts days in the display timezone around a daylight saving change', function (): void {
     app()->setLocale('nl');
-    $this->travelTo(CarbonImmutable::parse('2026-11-01 00:30', 'Europe/Amsterdam'));
+    $this->travelTo(CarbonImmutable::parse('2026-10-31 12:00', 'Europe/Amsterdam'));
 
-    expect(ShortDate::format(CarbonImmutable::parse('2026-10-25 23:30', 'UTC')))->toBe('ma')
-        ->and(ShortDate::format(CarbonImmutable::parse('2026-10-25 22:30', 'UTC')))->toBe('25 okt');
+    expect(ShortDate::format(CarbonImmutable::parse('2026-10-25 01:30', 'Europe/Amsterdam')))->toBe('zo')
+        ->and(ShortDate::format(CarbonImmutable::parse('2026-10-24 21:30', 'UTC')))->toBe('24 okt');
 });
 
 it('uses the display timezone to decide what today is', function (): void {

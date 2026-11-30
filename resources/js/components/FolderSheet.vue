@@ -46,6 +46,10 @@ function releaseOutside(): void {
 }
 
 async function show(): Promise<void> {
+    if (open.value) {
+        return
+    }
+
     open.value = true
     document.body.style.overflow = 'hidden'
     document.addEventListener('keydown', onKeydown)
@@ -76,11 +80,26 @@ function close(focusTrigger = true): void {
     }
 }
 
-function onKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Escape' && open.value) {
-        event.stopPropagation()
-        close()
+function closeOnPlainClick(event: MouseEvent): void {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+        return
     }
+
+    close(false)
+}
+
+function onKeydown(event: KeyboardEvent): void {
+    if (event.key !== 'Escape' || !open.value || event.defaultPrevented) {
+        return
+    }
+
+    const target = event.target
+
+    if (target instanceof Node && target !== document.body && !panel.value?.contains(target)) {
+        return
+    }
+
+    close()
 }
 
 function onMediaChange(): void {
@@ -144,7 +163,7 @@ onBeforeUnmount(() => {
 
                 <FolderList :folders="folders" :active-id="activeId" class="[&_a]:min-h-11 [&_a]:text-base" @navigate="close(false)" />
 
-                <Link :href="contactsUrl" class="flex min-h-11 items-center rounded-md px-2 text-base text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800" @click="close(false)">
+                <Link :href="contactsUrl" class="flex min-h-11 items-center rounded-md px-2 text-base text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800" @click="closeOnPlainClick">
                     {{ t('contacts') }}
                 </Link>
 

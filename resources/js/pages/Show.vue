@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router, usePage } from '@inertiajs/vue3'
-import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import FolderList from '@mailbox/components/FolderList.vue'
 import MessageActions from '@mailbox/components/MessageActions.vue'
 import MessageFrame from '@mailbox/components/MessageFrame.vue'
@@ -132,11 +132,31 @@ const topMenu = computed((): MailboxMenuItem[] => {
         items.push({ key: 'next', label: t('next_message'), href: props.nextUrl })
     }
 
-    if (notifications.state.value === 'on' || notifications.state.value === 'off') {
-        items.push({ key: 'notifications', label: notifications.label.value, onSelect: notifications.toggle })
+    if (notifications.state.value !== 'unavailable') {
+        items.push({ key: 'notifications', label: notifications.label.value, disabled: notifications.state.value === 'blocked', onSelect: notifications.toggle })
     }
 
     return [...items, ...hostMenu()]
+})
+
+const MOBILE_QUERY = '(width < 48rem)'
+
+const mobile = ref(false)
+
+let media: MediaQueryList | null = null
+
+function onMediaChange(): void {
+    mobile.value = media?.matches ?? false
+}
+
+onMounted(() => {
+    media = window.matchMedia(MOBILE_QUERY)
+    onMediaChange()
+    media.addEventListener('change', onMediaChange)
+})
+
+onBeforeUnmount(() => {
+    media?.removeEventListener('change', onMediaChange)
 })
 
 const moveTarget = ref<number | ''>('')
@@ -165,7 +185,7 @@ function addresses(list: MailAddress[] | null): string {
 <template>
     <Head :title="message.subject ?? t('no_subject')" />
 
-    <div class="flex h-full flex-1 gap-4 p-4" :class="{ 'max-md:pb-24': composeUrl || actionsUrl || contactUrl }">
+    <div class="flex h-full flex-1 gap-4 p-4" :class="{ 'max-md:pb-[calc(4.5rem+env(safe-area-inset-bottom))]': composeUrl || actionsUrl || contactUrl }">
         <aside class="hidden w-60 shrink-0 md:block">
             <FolderList :folders="folders" />
         </aside>
@@ -208,7 +228,7 @@ function addresses(list: MailAddress[] | null): string {
                     :message="message"
                     :spam-suggested="spamSuggested"
                 />
-                <slot name="actions" />
+                <slot v-if="!mobile" name="actions" />
                 <button type="button" :class="ui.button" @click="openFullscreen">{{ t('open_fullscreen') }}</button>
                 <NotificationToggle :mailbox-id="mailbox.id" />
             </div>
@@ -286,15 +306,15 @@ function addresses(list: MailAddress[] | null): string {
                 <MessageFrame :html="html" :image-origin="imageOrigin" :remote-images="remoteImages" />
 
                 <ul v-if="attachments.length" class="mt-4 flex flex-wrap gap-2" :aria-label="t('attachments')">
-                    <li v-for="attachment in attachments" :key="attachment.url" class="min-w-0 max-w-full">
-                        <a :href="attachment.url" :class="[ui.button, 'max-w-full max-md:min-h-10 max-md:rounded-full']" data-mailbox-attachment>
+                    <li v-for="attachment in attachments" :key="attachment.url" class="max-md:max-w-full max-md:min-w-0">
+                        <a :href="attachment.url" :class="[ui.button, 'max-md:min-h-10 max-md:max-w-full max-md:rounded-full']" data-mailbox-attachment>
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 md:hidden" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" /></svg>
-                            <span class="min-w-0 truncate">{{ attachment.filename ?? t('attachment') }}</span>
+                            <span class="max-md:min-w-0 max-md:truncate">{{ attachment.filename ?? t('attachment') }}</span>
                         </a>
                     </li>
                 </ul>
 
-                <div v-if="$slots.actions" :class="[ui.toolbar, 'mt-4 md:hidden']" data-mailbox-mobile-host-actions>
+                <div v-if="$slots.actions && mobile" :class="[ui.toolbar, 'mt-4 md:hidden']" data-mailbox-mobile-host-actions>
                     <slot name="actions" />
                 </div>
 
