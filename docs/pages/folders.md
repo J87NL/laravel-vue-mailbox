@@ -144,6 +144,32 @@ With the conversation view of the mailbox on, the table shows one row per conver
 Columns, the spam badge and the "Voorstellen" filter, bulk actions and row styling are described in
 [Tables](../tables.md#messagestable).
 
+## On a phone
+
+Below the `md` breakpoint (768 px) the folder page switches to a mail-app layout. The desktop layout does not change.
+
+- **Header**: the folder name is a native select of the folders of the mailbox ("Postvak IN (3) ▾", with the unread
+  count), the mailbox address is one truncated muted line, and next to it sit one "⋯" overflow menu and the "Nieuw"
+  button. The menu lists Vernieuwen, Oudere berichten ophalen (when there is older mail), Selecteren (for writers),
+  Adresboek, Instellingen (for managers), the in-tab notifications toggle (unless switched off), the items your app
+  adds through the [mailbox menu](../frontend/components.md#mailbox-menu) and, with the mailbox switcher on, "Naar
+  {mailbox}" for every other mailbox. The sidebar with the folders is hidden.
+- **List**: `MessagesTable` uses the TableBuilder tile layout below `md` (`gridBelow('md')`) and the page fills the
+  `tile` slot with a two-line list item: the sender (bold when unread, with a dot before it) and the short date on the
+  first line, the subject with the paperclip, flag, answered mark, spam badge and conversation count on the second,
+  both truncated to one line. The whole row (at least 48 px high) opens the message. The date is "17:45" today, the
+  weekday ("ma") for the six days before, "24 nov" earlier this year and "24-11-2025" before that, in the display
+  timezone and the app locale (`received_short`, see [Tables](../tables.md#messagestable)).
+- **Toolbar**: full-width search with the filter as an icon button. The column picker and the sort select are hidden.
+- **Selection**: rows have no checkboxes until the user picks Selecteren in the menu or long-presses a row (500 ms,
+  touch only). In selection mode a tap toggles a row, the title reads "Selecteren" and "Klaar" ends it and clears the
+  selection. The TableBuilder bulk actions bar is hidden until at least one row is selected and then sticks to the
+  bottom of the screen, above the home indicator (`env(safe-area-inset-bottom)`).
+
+The layout uses only the TableBuilder's public slots and data attributes (`data-testid="table-tile"`,
+`data-tile-checkbox`, `data-bulk-actions-bar`, `data-table-sort`, `data-testid="table-columns"`), styled by a small
+stylesheet in `Index.vue`. A copied `Index.vue` keeps the desktop layout unless you copy those parts too.
+
 ## Adding a folder
 
 `folderForm` posts to `mailbox.folders.store`. It uses the core

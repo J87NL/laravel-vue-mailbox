@@ -3,6 +3,17 @@
 Run `composer update j87nl/laravel-vue-mailbox` and read the section for every version you skip. The
 [changelog](https://github.com/J87NL/laravel-vue-mailbox/blob/main/CHANGELOG.md) lists every change.
 
+## From 0.17 to 0.18: phone layout
+
+- Rebuild the frontend (`npm run build`). Below 768 px the folder page, message view and compose page use the new
+  phone layout; from 768 px up nothing changes. Tailwind must scan the package's `resources/js` (it already does when
+  you followed the installation), because the pages use `max-md:` variants.
+- An app with copied pages keeps its old layout. To adopt the phone layout, copy `Index.vue`, `Show.vue`,
+  `Compose.vue`, `MessageActions.vue` and `OverflowMenu.vue` again, see [On a phone](pages/folders.md#on-a-phone).
+- New optional config key `browser_notifications` (default `true`). Apps that send Web Push themselves set it to
+  `false` and add their own entry with the [mailbox menu](frontend/components.md#mailbox-menu).
+- Nothing to publish or migrate.
+
 ## From 0.16 to 0.17: bulk actions bar always visible
 
 - Needs `tranquil-tools/laravel-vue-table-builder` ^1.20, which brings `tranquil-tools/laravel-table-builder` ^1.6. Run

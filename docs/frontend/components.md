@@ -73,6 +73,33 @@ message, the other actions go to the folder.
 | `conversationCount` | `number` | The number of entries in the `conversation` prop: above 1, Delete asks this message or the whole conversation |
 | `folderRole` | `MailboxFolder['role']` | The `folderRole` prop, picks "Markeer als spam" or "Geen spam" |
 | `spamSuggested` | `boolean` | The `spamSuggested` prop: also offers "Geen spam" on a suggested message in the inbox |
+| `variant` | `'toolbar' \| 'bar'` | `toolbar` (default): every control as above. `bar`: the compact bottom bar of the phone layout, with Reply, Forward, Archive and Delete as icon buttons and the other actions in an `OverflowMenu` |
+| `extraItems` | `MailboxMenuItem[]` | Extra entries for the overflow menu of the `bar` variant |
+
+## OverflowMenu
+
+`@mailbox/components/OverflowMenu.vue` is the "⋯" button of the phone layouts. It takes `items: MailboxMenuItem[]` and
+renders nothing without items. An item with `href` is an Inertia link, otherwise a button that calls `onSelect`. The
+menu closes on a choice, on Escape (focus returns to the button) and on a tap outside, and the arrow keys move between
+items. `onSelect` runs inside the click handler, so it may ask for a browser permission.
+
+## Mailbox menu
+
+Your app can add entries to the overflow menus of the folder page and the message view on a phone. Provide a function
+under the key `mailboxMenu` (`MAILBOX_MENU` from `@mailbox/menu`) that returns the items; the pages call it inside a
+computed property, so it may read reactive state and the items update with it:
+
+```ts
+import type { MailboxMenuItem } from '@mailbox/menu';
+
+app.provide('mailboxMenu', (): MailboxMenuItem[] => [
+    { key: 'push', label: pushLabel.value, onSelect: togglePush },
+    { key: 'help', label: 'Help', href: '/help' },
+]);
+```
+
+`MailboxMenuItem` is `{ key: string, label: string, href?: string, onSelect?: () => void | Promise<void>, disabled?: boolean }`.
+Without a provided function the menus show only the package's own entries.
 
 ## Types
 

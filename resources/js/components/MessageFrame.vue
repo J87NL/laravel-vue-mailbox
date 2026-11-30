@@ -30,7 +30,8 @@ const srcdoc = computed(() => `<!doctype html>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${imageSources.value}; style-src 'unsafe-inline'; font-src data:">
 <base target="_blank">
-<style>body{margin:0;font-family:system-ui,sans-serif;font-size:14px;line-height:1.5;color:#111;word-wrap:break-word}img{max-width:100%;height:auto}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>html{-webkit-text-size-adjust:100%}body{margin:0;font-family:system-ui,sans-serif;font-size:14px;line-height:1.5;color:#111;word-wrap:break-word;overflow-wrap:break-word;word-break:break-word}img{max-width:100%!important;height:auto}table{max-width:100%!important}td,th{word-break:break-word}pre{white-space:pre-wrap}</style>
 </head>
 <body>${props.html}<style>html,body{height:auto!important;min-height:0!important;max-height:none!important}</style></body>
 </html>`)

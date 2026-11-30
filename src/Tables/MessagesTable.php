@@ -21,6 +21,7 @@ use J87NL\Mailbox\Models\MailboxFolder;
 use J87NL\Mailbox\Models\MailboxMessage;
 use J87NL\Mailbox\Support\DisplayTime;
 use J87NL\VueMailbox\Support\FolderListQuery;
+use J87NL\VueMailbox\Support\ShortDate;
 use J87NL\VueMailbox\Support\SpamBadge;
 use J87NL\VueMailbox\Support\SpamSuggestion;
 use TranquilTools\TableBuilder\TableBuilder;
@@ -28,6 +29,8 @@ use TranquilTools\TableBuilder\TableBuilder;
 final class MessagesTable extends MailboxTable
 {
     public const NAME = 'messages';
+
+    public const SHORT_DATE = 'received_short';
 
     public function __construct(
         private readonly MailboxFolder $folder,
@@ -141,6 +144,8 @@ final class MessagesTable extends MailboxTable
             ->column('from_name', __('mailbox::mailbox.from'), canBeHidden: false, highlight: true, as: fn (?string $name, MailboxMessage $message): string => $this->sender($name, $message))
             ->column('subject', __('mailbox::mailbox.subject'), canBeHidden: false, as: fn (?string $subject, MailboxMessage $message): HtmlString|string => $this->subject($subject, $message))
             ->column('sent_at', __('mailbox::mailbox.received'), sortable: true, as: fn (mixed $value, MailboxMessage $message): string => $this->received($message))
+            ->column(self::SHORT_DATE, __('mailbox::mailbox.received'), canBeHidden: false, hidden: true, as: fn (mixed $value, MailboxMessage $message): string => ShortDate::format($message->sent_at), export: false)
+            ->gridBelow('md')
             ->rowLink(fn (MailboxMessage $message): string => route(config('vue-mailbox.routes.name').'messages.show', [
                 $this->folder->mailbox,
                 $message,

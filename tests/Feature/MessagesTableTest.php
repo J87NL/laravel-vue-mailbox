@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Carbon\CarbonImmutable;
 use DirectoryTree\ImapEngine\Testing\FakeMessage;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\Bus;
@@ -168,3 +169,20 @@ it('keeps the bulk actions bar visible for writers only', function (AccessLevel 
         true,
     ],
 ]);
+
+it('switches to a list of tiles below the md breakpoint with a short date per row', function (): void {
+    $this->travelTo(CarbonImmutable::parse('2026-11-30 18:00', 'Europe/Amsterdam'));
+    config()->set('mailbox.display_timezone', 'Europe/Amsterdam');
+    $this->actingAs(user());
+    $folder = folder(mailbox());
+    storedMessage($folder, 1, ['sent_at' => CarbonImmutable::parse('2026-11-30 16:45', 'UTC')]);
+
+    $table = MessagesTable::build($folder)->toArray();
+    $column = collect($table['columns'])->firstWhere('key', MessagesTable::SHORT_DATE);
+
+    expect($table['gridBelow'])->toBe('md')
+        ->and($column['hidden'])->toBeTrue()
+        ->and($column['can_be_hidden'])->toBeFalse()
+        ->and($table['data'][0][MessagesTable::SHORT_DATE])->toBe('17:45')
+        ->and($table['data'][0]['sent_at'])->toBe('17:45');
+});

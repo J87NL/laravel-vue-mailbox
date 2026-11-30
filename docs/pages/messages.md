@@ -114,6 +114,24 @@ The default page renders `html` with the `MessageFrame` component. It writes the
 The frame is at least as tall as the space left in the viewport below it, and grows with its content, also when images
 load later. See [Components and helpers](../frontend/components.md#messageframe).
 
+On every width the frame's stylesheet limits images and tables to the frame width (`max-width: 100%`) and breaks long
+words and links (`word-break: break-word`), so a wide newsletter or a long URL does not widen the page.
+
+## On a phone
+
+Below `md` the message view is a full-screen page:
+
+- a top bar with a back arrow (to `backUrl`), the mailbox name and a "⋯" menu with Vorige, Volgende, the in-tab
+  notifications toggle and the items of the [mailbox menu](../frontend/components.md#mailbox-menu);
+- the subject in full, and under it the sender and date; "Details" opens the full From, To, Cc and Date;
+- attachments as tappable chips that open or download the file, and a "Verplaatsen naar…" select for writers;
+- a sticky bottom bar above the home indicator with Beantwoorden, Doorsturen, Archiveren and Verwijderen and a "⋯"
+  menu with Allen beantwoorden, Markeer als spam or Geen spam, Markeer als ongelezen, Markeren, and Toevoegen aan
+  adresboek (`MessageActions` with `variant="bar"`). Delete asks for confirmation or a choice exactly as on desktop.
+
+The desktop toolbar, Full screen button and history stay as they are from `md` up; the conversation list moves below
+the message on a phone.
+
 ## Full screen
 
 The Full screen button opens the message in a full-screen dialog that the package renders itself (a `role="dialog"`
