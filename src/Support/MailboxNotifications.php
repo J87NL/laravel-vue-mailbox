@@ -31,7 +31,7 @@ class MailboxNotifications
      */
     public static function shared(?Authenticatable $user): ?array
     {
-        if (is_null($user) || Gate::forUser($user)->denies('accessAnyMailbox')) {
+        if (is_null($user) || ! self::enabled() || Gate::forUser($user)->denies('accessAnyMailbox')) {
             return null;
         }
 
@@ -51,6 +51,11 @@ class MailboxNotifications
             'poll_seconds' => max(10, (int) config('vue-mailbox.poll_seconds', 30)),
             'url' => route(config('vue-mailbox.routes.name').'notifications'),
         ];
+    }
+
+    public static function enabled(): bool
+    {
+        return (bool) config('vue-mailbox.browser_notifications', true);
     }
 
     /**
