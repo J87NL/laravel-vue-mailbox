@@ -30,6 +30,13 @@ longer exists on the server, the user is sent back to its folder with an `error`
 | `mode` | `string` | `new` without a source message, otherwise `reply`, `reply_all` or `forward` (default `reply`) |
 | `templates` | `MailboxTemplate[]` | The mailbox's templates by name: `id`, `name` and `url` (the render route, with `reply` when there is a source message) |
 
+## On a phone
+
+Below `md` the form fills the width of the screen, without the panel border, and the title and sender address are
+truncated to one line. The toolbar of a HugeRTE editor scrolls sideways instead of wrapping; set
+`'toolbar_mode' => 'scrolling'` in the editor options of the core `mailbox.compose.editor_options.hugerte` to get the
+same from the editor itself.
+
 ## Templates
 
 With templates, the page shows a "Sjabloon kiezen" select next to Cancel. Choosing one calls its `url`

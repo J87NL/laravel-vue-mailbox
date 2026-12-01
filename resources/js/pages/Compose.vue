@@ -116,9 +116,9 @@ async function insertTemplate(): Promise<void> {
 
         <main class="flex min-w-0 flex-1 flex-col gap-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                    <h1 class="text-2xl font-semibold">{{ title }}</h1>
-                    <p :class="ui.muted">{{ t('sent_from', { email: mailbox.email }) }}</p>
+                <div class="min-w-0">
+                    <h1 class="truncate text-xl font-semibold md:text-2xl">{{ title }}</h1>
+                    <p :class="[ui.muted, 'truncate']">{{ t('sent_from', { email: mailbox.email }) }}</p>
                 </div>
                 <div :class="ui.toolbar">
                     <select
@@ -140,9 +140,25 @@ async function insertTemplate(): Promise<void> {
                 {{ t('template_insert_failed') }}
             </p>
 
-            <div :class="ui.panel">
+            <div :class="[ui.panel, 'vue-mailbox-compose min-w-0 max-md:border-0 max-md:bg-transparent max-md:p-0 max-md:shadow-none']">
                 <Form ref="composer" :schema="form" />
             </div>
         </main>
     </div>
 </template>
+
+<style>
+@media (width < 48rem) {
+    .vue-mailbox-compose .tox .tox-toolbar,
+    .vue-mailbox-compose .tox .tox-toolbar__primary,
+    .vue-mailbox-compose .tox .tox-toolbar__overflow {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .vue-mailbox-compose .tox .tox-toolbar__group {
+        flex-wrap: nowrap;
+    }
+}
+</style>

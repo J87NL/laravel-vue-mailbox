@@ -31,6 +31,8 @@ MessagesTable::build($folder);
 | Poll | `config('vue-mailbox.poll_seconds')`, default 30 |
 | Row link | `mailbox.messages.show`, with the current `messages_*` query parameters (search, filters, sort, page) |
 | Row class | `font-semibold` for unread messages (for a conversation: when any message in it is unread) |
+| Layout | Tiles below `md` (`gridBelow('md')`), filled by the folder page with the phone list item, see [On a phone](pages/folders.md#on-a-phone) |
+| Hidden column | `received_short` (`MessagesTable::SHORT_DATE`): the received date as a mail app shows it, not visible, not in the column picker and not exported. Made by `J87NL\VueMailbox\Support\ShortDate::format()` |
 
 The subject is prefixed with `⚑` for flagged and `↩` for answered messages, and shows `—` when empty. A message with
 one or more attachments gets a paperclip icon after the subject (an inline SVG with `role="img"` and a translated

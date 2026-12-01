@@ -4,6 +4,13 @@ While a page of the app is open, the package can show a browser notification for
 inboxes the user turned notifications on for. It uses the browser's `Notification` API from the open tab; there is no service worker and
 no web push, so nothing arrives while every tab of the app is closed.
 
+## Turning them off for the whole app
+
+An app that sends Web Push itself (with a service worker, so notifications also arrive while the app is closed) sets
+`vue-mailbox.browser_notifications` to `false`. The shared prop below is then `null` for everyone, so the toggle and
+its menu item are hidden and no tab polls, and `mailbox.notifications` answers `404`. Add your own item to the
+overflow menu with the [mailbox menu](frontend/components.md#mailbox-menu).
+
 ## Turning them on
 
 Notifications are switched per mailbox. The folder page and the message view show a toggle button next to the other

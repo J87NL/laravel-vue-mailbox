@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import { Head, Link, usePage } from '@inertiajs/vue3'
-import { nextTick, onBeforeUnmount, ref } from 'vue'
+import { Head, Link, router, usePage } from '@inertiajs/vue3'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import FolderList from '@mailbox/components/FolderList.vue'
 import MessageActions from '@mailbox/components/MessageActions.vue'
 import MessageFrame from '@mailbox/components/MessageFrame.vue'
 import NotificationToggle from '@mailbox/components/NotificationToggle.vue'
+import OverflowMenu from '@mailbox/components/OverflowMenu.vue'
 import { useMessageHotkeys } from '@mailbox/hotkeys'
+import { useMailboxMenu, type MailboxMenuItem } from '@mailbox/menu'
+import { useMailboxNotifications } from '@mailbox/notifications'
 import type { AuditEntry, ConversationEntry, MailAddress, MailboxAttachment, MailboxFolder, MailboxSummary, SpamBadge } from '@mailbox/types'
 import { useMailboxTranslations } from '@mailbox/translations'
 import { ui } from '@mailbox/ui'
@@ -112,6 +115,68 @@ function imagesUrl(): string {
     return `${url.pathname}${url.search}`
 }
 
+const hostMenu = useMailboxMenu()
+
+const notifications = useMailboxNotifications({
+    mailboxId: () => props.mailbox.id,
+})
+
+const topMenu = computed((): MailboxMenuItem[] => {
+    const items: MailboxMenuItem[] = []
+
+    if (props.previousUrl) {
+        items.push({ key: 'previous', label: t('previous_message'), href: props.previousUrl })
+    }
+
+    if (props.nextUrl) {
+        items.push({ key: 'next', label: t('next_message'), href: props.nextUrl })
+    }
+
+    if (notifications.state.value !== 'unavailable') {
+        items.push({ key: 'notifications', label: notifications.label.value, disabled: notifications.state.value === 'blocked', onSelect: notifications.toggle })
+    }
+
+    return [...items, ...hostMenu()]
+})
+
+const MOBILE_QUERY = '(width < 48rem)'
+
+const mobile = ref(false)
+
+let media: MediaQueryList | null = null
+
+function onMediaChange(): void {
+    mobile.value = media?.matches ?? false
+}
+
+onMounted(() => {
+    media = window.matchMedia(MOBILE_QUERY)
+    onMediaChange()
+    media.addEventListener('change', onMediaChange)
+})
+
+onBeforeUnmount(() => {
+    media?.removeEventListener('change', onMediaChange)
+})
+
+const moveTarget = ref<number | ''>('')
+
+function move(): void {
+    if (!props.actionsUrl || moveTarget.value === '') {
+        return
+    }
+
+    router.post(props.actionsUrl, { action: 'move', ids: [props.message.id], folder_id: moveTarget.value }, { preserveScroll: true, preserveState: true })
+}
+
+function sentAt(value: string | null): string {
+    return value ? new Date(value).toLocaleString() : ''
+}
+
+function sender(): string {
+    return props.message.from_name || props.message.from_email || ''
+}
+
 function addresses(list: MailAddress[] | null): string {
     return (list ?? []).map((address) => address.name ? `${address.name} <${address.email}>` : address.email).join(', ')
 }
@@ -120,13 +185,21 @@ function addresses(list: MailAddress[] | null): string {
 <template>
     <Head :title="message.subject ?? t('no_subject')" />
 
-    <div class="flex h-full flex-1 gap-4 p-4">
+    <div class="flex h-full flex-1 gap-4 p-4" :class="{ 'max-md:pb-[calc(4.5rem+env(safe-area-inset-bottom))]': composeUrl || actionsUrl || contactUrl }">
         <aside class="hidden w-60 shrink-0 md:block">
             <FolderList :folders="folders" />
         </aside>
 
         <main class="flex min-w-0 flex-1 flex-col gap-4">
-            <div :class="ui.toolbar">
+            <div class="flex min-w-0 items-center gap-2 md:hidden" data-mailbox-mobile-header>
+                <Link :href="backUrl" :class="[ui.button, 'min-h-10 min-w-10 px-2']" :aria-label="t('back')" :title="t('back')" data-mailbox-back>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+                </Link>
+                <span class="min-w-0 flex-1 truncate text-sm text-gray-500 dark:text-gray-400">{{ mailbox.name }}</span>
+                <OverflowMenu :items="topMenu" />
+            </div>
+
+            <div :class="[ui.toolbar, 'max-md:hidden']">
                 <Link :href="backUrl" :class="ui.button">{{ t('back') }}</Link>
                 <Link
                     v-if="previousUrl"
@@ -155,12 +228,12 @@ function addresses(list: MailAddress[] | null): string {
                     :message="message"
                     :spam-suggested="spamSuggested"
                 />
-                <slot name="actions" />
+                <slot v-if="!mobile" name="actions" />
                 <button type="button" :class="ui.button" @click="openFullscreen">{{ t('open_fullscreen') }}</button>
                 <NotificationToggle :mailbox-id="mailbox.id" />
             </div>
 
-            <nav v-if="conversation?.length" :class="[ui.panel, 'p-0']" :aria-label="t('conversation')">
+            <nav v-if="conversation?.length" :class="[ui.panel, 'p-0 max-md:order-last']" :aria-label="t('conversation')">
                 <h2 class="border-b border-gray-200 px-4 py-2 text-sm font-medium dark:border-gray-700">{{ t('conversation') }} ({{ conversation.length }})</h2>
                 <ol class="divide-y divide-gray-200 text-sm dark:divide-gray-700">
                     <li v-for="entry in conversation" :key="entry.id">
@@ -178,9 +251,9 @@ function addresses(list: MailAddress[] | null): string {
                 </ol>
             </nav>
 
-            <article :class="ui.panel">
+            <article :class="[ui.panel, 'min-w-0 max-md:border-0 max-md:bg-transparent max-md:p-0 max-md:shadow-none']">
                 <header class="mb-4 border-b border-gray-200 pb-3 dark:border-gray-700">
-                    <h1 class="flex items-center gap-2 text-xl font-semibold">
+                    <h1 class="flex items-center gap-2 text-xl font-semibold break-words [overflow-wrap:anywhere]">
                         <span v-if="message.is_flagged" class="shrink-0 text-amber-500" role="img" :aria-label="t('flagged')" :title="t('flagged')">⚑</span>
                         {{ message.subject ?? t('no_subject') }}
                         <span
@@ -190,7 +263,28 @@ function addresses(list: MailAddress[] | null): string {
                         >{{ spam.label }}</span>
                     </h1>
                     <p v-if="spam?.detail" :class="[ui.muted, 'mt-1']">{{ spam.detail }}</p>
-                    <dl class="mt-2 grid grid-cols-[4rem_1fr] gap-x-2 text-sm text-gray-600 dark:text-gray-300">
+                    <details class="mt-2 text-sm text-gray-600 md:hidden dark:text-gray-300" data-mailbox-mobile-details>
+                        <summary class="flex min-h-11 cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
+                            <span class="min-w-0 flex-1">
+                                <span class="block truncate font-medium text-gray-900 dark:text-gray-100">{{ sender() }}</span>
+                                <span class="block truncate text-xs">{{ sentAt(message.sent_at) }}</span>
+                            </span>
+                            <span class="shrink-0 text-xs underline">{{ t('details') }}</span>
+                        </summary>
+                        <dl class="mt-2 grid grid-cols-[4rem_minmax(0,1fr)] gap-x-2 [overflow-wrap:anywhere]">
+                            <dt>{{ t('from') }}</dt>
+                            <dd>{{ message.from_name ? `${message.from_name} <${message.from_email}>` : message.from_email }}</dd>
+                            <dt>{{ t('to') }}</dt>
+                            <dd>{{ addresses(message.to) }}</dd>
+                            <template v-if="message.cc?.length">
+                                <dt>{{ t('cc') }}</dt>
+                                <dd>{{ addresses(message.cc) }}</dd>
+                            </template>
+                            <dt>{{ t('date') }}</dt>
+                            <dd>{{ sentAt(message.sent_at) }}</dd>
+                        </dl>
+                    </details>
+                    <dl class="mt-2 hidden grid-cols-[4rem_1fr] gap-x-2 text-sm text-gray-600 md:grid dark:text-gray-300">
                         <dt>{{ t('from') }}</dt>
                         <dd>{{ message.from_name ? `${message.from_name} <${message.from_email}>` : message.from_email }}</dd>
                         <dt>{{ t('to') }}</dt>
@@ -211,12 +305,45 @@ function addresses(list: MailAddress[] | null): string {
 
                 <MessageFrame :html="html" :image-origin="imageOrigin" :remote-images="remoteImages" />
 
-                <ul v-if="attachments.length" class="mt-4 flex flex-wrap gap-2">
-                    <li v-for="attachment in attachments" :key="attachment.url">
-                        <a :href="attachment.url" :class="ui.button">{{ attachment.filename ?? t('attachment') }}</a>
+                <ul v-if="attachments.length" class="mt-4 flex flex-wrap gap-2" :aria-label="t('attachments')">
+                    <li v-for="attachment in attachments" :key="attachment.url" class="max-md:max-w-full max-md:min-w-0">
+                        <a :href="attachment.url" :class="[ui.button, 'max-md:min-h-10 max-md:max-w-full max-md:rounded-full']" data-mailbox-attachment>
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 md:hidden" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" /></svg>
+                            <span class="max-md:min-w-0 max-md:truncate">{{ attachment.filename ?? t('attachment') }}</span>
+                        </a>
                     </li>
                 </ul>
+
+                <div v-if="$slots.actions && mobile" :class="[ui.toolbar, 'mt-4 md:hidden']" data-mailbox-mobile-host-actions>
+                    <slot name="actions" />
+                </div>
+
+                <label v-if="actionsUrl" class="mt-4 block md:hidden">
+                    <span class="sr-only">{{ t('move_placeholder') }}</span>
+                    <select v-model="moveTarget" :class="[ui.select, 'w-full min-h-10 max-md:text-base']" data-mailbox-mobile-move @change="move">
+                        <option value="">{{ t('move_placeholder') }}</option>
+                        <option v-for="folder in folders" :key="folder.id" :value="folder.id">{{ "\u00a0".repeat(folder.depth * 2) }}{{ folder.label }}</option>
+                    </select>
+                </label>
             </article>
+
+            <div
+                v-if="composeUrl || actionsUrl || contactUrl"
+                class="fixed inset-x-0 bottom-0 z-30 border-t border-gray-200 bg-white px-2 pt-1 pb-[calc(0.25rem+env(safe-area-inset-bottom))] md:hidden dark:border-gray-700 dark:bg-gray-900"
+            >
+                <MessageActions
+                    variant="bar"
+                    :actions-url="actionsUrl"
+                    :compose-url="composeUrl"
+                    :confirm-delete="confirmDelete"
+                    :contact-url="contactUrl"
+                    :conversation-count="conversation?.length ?? 0"
+                    :folder-role="folderRole"
+                    :folders="folders"
+                    :message="message"
+                    :spam-suggested="spamSuggested"
+                />
+            </div>
 
             <Teleport to="body">
                 <div

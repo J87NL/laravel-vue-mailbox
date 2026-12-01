@@ -22,6 +22,8 @@ return [
         'show' => 'mailbox/Show',
     ],
 
+    'browser_notifications' => true,
+
     'mailbox_switcher' => true,
 
     'per_page' => 50,

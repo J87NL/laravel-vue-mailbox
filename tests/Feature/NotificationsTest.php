@@ -243,3 +243,18 @@ it('shares the notification endpoint only with users who may read a mailbox', fu
         ->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page
             ->where('vueMailboxNotifications.url', route('mailbox.notifications')));
 });
+
+it('turns off the in-tab notifications when the host sends web push itself', function (): void {
+    config()->set('vue-mailbox.browser_notifications', false);
+    $mailbox = mailbox();
+    $member = member($mailbox, AccessLevel::Read);
+
+    $this->actingAs($member)
+        ->get(route('mailbox.folders.show', [$mailbox, folder($mailbox)]))
+        ->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page
+            ->where('vueMailboxNotifications', null));
+
+    $this->actingAs($member)
+        ->getJson(route('mailbox.notifications'))
+        ->assertNotFound();
+});

@@ -13,6 +13,8 @@ class NotificationController extends Controller
 {
     public function __invoke(Request $request, MailboxNotifications $notifications): JsonResponse
     {
+        abort_if(! MailboxNotifications::enabled(), 404);
+
         $data = $request->validate([
             'after' => [
                 'nullable',

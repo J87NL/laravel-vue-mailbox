@@ -1,13 +1,17 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3'
-import { onBeforeUnmount, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import Form from '@form-builder/components/Form.vue'
 import type { FormSchema } from '@form-builder/types/form-builder'
 import TableBuilder from '@table-builder/components/TableBuilder.vue'
 import { useMailboxConfirm } from '@mailbox/confirm'
 import type { TableData } from '@table-builder/types/table-builder'
 import FolderList from '@mailbox/components/FolderList.vue'
+import FolderSheet from '@mailbox/components/FolderSheet.vue'
 import NotificationToggle from '@mailbox/components/NotificationToggle.vue'
+import OverflowMenu from '@mailbox/components/OverflowMenu.vue'
+import { useMailboxMenu, type MailboxMenuItem } from '@mailbox/menu'
+import { useMailboxNotifications } from '@mailbox/notifications'
 import { useMailboxTranslations } from '@mailbox/translations'
 import type { MailboxFolder, MailboxSummary } from '@mailbox/types'
 import { ui } from '@mailbox/ui'
@@ -135,6 +139,194 @@ onBeforeUnmount(() => {
     clearTimeout(olderReload)
 })
 
+const MOBILE_QUERY = '(width < 48rem)'
+
+const LONG_PRESS_MS = 500
+
+const LONG_PRESS_SLOP = 10
+
+const SHORT_DATE = 'received_short'
+
+const hostMenu = useMailboxMenu()
+
+const notifications = useMailboxNotifications({
+    folderId: () => props.folder?.id ?? null,
+    mailboxId: () => props.mailbox.id,
+})
+
+const list = ref<HTMLElement | null>(null)
+const mobile = ref(false)
+const selecting = ref(false)
+const tableKey = ref(0)
+
+let media: MediaQueryList | null = null
+let pressTimer: ReturnType<typeof setTimeout> | undefined
+let pressStart: { x: number, y: number } | null = null
+let suppressClick = false
+
+const canSelect = computed(() => (props.table?.bulkActions?.length ?? 0) > 0 && (props.table?.data?.length ?? 0) > 0)
+
+const otherMailboxes = computed(() => props.mailboxes.filter((item) => item.id !== props.mailbox.id && item.url))
+
+const menuItems = computed((): MailboxMenuItem[] => {
+    const items: MailboxMenuItem[] = []
+
+    if (props.refreshUrl) {
+        items.push({ key: 'refresh', label: refreshing.value ? t('refreshing') : t('refresh'), disabled: refreshing.value, onSelect: refresh })
+    }
+
+    if (props.olderMessagesUrl || fetchingOlder.value) {
+        items.push({ key: 'older', label: fetchingOlder.value ? t('fetching_older') : t('fetch_older'), disabled: fetchingOlder.value, onSelect: fetchOlder })
+    }
+
+    if (canSelect.value) {
+        items.push({ key: 'select', label: t('select_messages'), onSelect: startSelecting })
+    }
+
+    items.push({ key: 'contacts', label: t('contacts'), href: props.contactsUrl })
+
+    if (props.settingsUrl) {
+        items.push({ key: 'settings', label: t('settings'), href: props.settingsUrl })
+    }
+
+    if (notifications.state.value !== 'unavailable') {
+        items.push({ key: 'notifications', label: notifications.label.value, disabled: notifications.state.value === 'blocked', onSelect: notifications.toggle })
+    }
+
+    items.push(...hostMenu())
+
+    otherMailboxes.value.forEach((item) => {
+        items.push({ key: `mailbox-${item.id}`, label: t('open_mailbox', { name: item.name }), href: item.url })
+    })
+
+    return items
+})
+
+function isUnread(row: Record<string, unknown>): boolean {
+    if (row.thread_unseen !== null && row.thread_unseen !== undefined) {
+        return Number(row.thread_unseen) > 0
+    }
+
+    return !row.is_seen
+}
+
+function shortDate(row: Record<string, unknown>): string {
+    return String(row[SHORT_DATE] ?? '')
+}
+
+function checkboxOf(tile: Element): HTMLElement | null {
+    return tile.querySelector<HTMLElement>('[data-tile-checkbox]')
+}
+
+function tileOf(target: EventTarget | null): Element | null {
+    return target instanceof Element ? target.closest('[data-testid="table-tile"]') : null
+}
+
+async function startSelecting(): Promise<void> {
+    selecting.value = true
+
+    await nextTick()
+    document.querySelector<HTMLElement>('[data-mailbox-selection-done]')?.focus()
+}
+
+function hasSelection(): boolean {
+    return Boolean(list.value?.querySelector('[data-bulk-actions-bar] button:not(:disabled)'))
+}
+
+async function stopSelecting(): Promise<void> {
+    if (hasSelection()) {
+        tableKey.value++
+    }
+
+    selecting.value = false
+
+    await nextTick()
+    document.querySelector<HTMLElement>('[data-mailbox-folder-sheet-toggle]')?.focus()
+}
+
+function cancelPress(): void {
+    clearTimeout(pressTimer)
+    pressTimer = undefined
+    pressStart = null
+}
+
+function onPointerDown(event: PointerEvent): void {
+    cancelPress()
+    suppressClick = false
+
+    const tile = tileOf(event.target)
+
+    if (!mobile.value || !canSelect.value || selecting.value || event.pointerType === 'mouse' || !tile) {
+        return
+    }
+
+    pressStart = { x: event.clientX, y: event.clientY }
+    pressTimer = setTimeout(() => {
+        pressTimer = undefined
+        selecting.value = true
+
+        const checkbox = checkboxOf(tile)
+
+        if (checkbox && checkbox.getAttribute('data-state') !== 'checked') {
+            checkbox.click()
+        }
+
+        suppressClick = true
+    }, LONG_PRESS_MS)
+}
+
+function onPointerMove(event: PointerEvent): void {
+    if (pressStart && Math.hypot(event.clientX - pressStart.x, event.clientY - pressStart.y) > LONG_PRESS_SLOP) {
+        cancelPress()
+    }
+}
+
+function onListClick(event: MouseEvent): void {
+    if (suppressClick) {
+        suppressClick = false
+        event.preventDefault()
+        event.stopPropagation()
+
+        return
+    }
+
+    const tile = tileOf(event.target)
+
+    if (!selecting.value || !tile || (event.target as Element).closest('[data-tile-checkbox]')) {
+        return
+    }
+
+    event.preventDefault()
+    event.stopPropagation()
+    checkboxOf(tile)?.click()
+}
+
+function onContextMenu(event: MouseEvent): void {
+    if (mobile.value && canSelect.value && tileOf(event.target)) {
+        event.preventDefault()
+    }
+}
+
+function onMediaChange(): void {
+    mobile.value = media?.matches ?? false
+    selecting.value = mobile.value && hasSelection()
+}
+
+onMounted(() => {
+    media = window.matchMedia(MOBILE_QUERY)
+    onMediaChange()
+    media.addEventListener('change', onMediaChange)
+})
+
+onBeforeUnmount(() => {
+    media?.removeEventListener('change', onMediaChange)
+    cancelPress()
+})
+
+watch(() => props.folder?.id, () => {
+    selecting.value = false
+})
+
 function switchMailbox(event: Event): void {
     const id = Number((event.target as HTMLSelectElement).value)
     const target = props.mailboxes.find((item) => item.id === id)
@@ -167,7 +359,31 @@ function switchMailbox(event: Event): void {
         </aside>
 
         <main class="flex min-w-0 flex-1 flex-col gap-4">
-            <div class="flex items-center justify-between">
+            <div class="flex min-w-0 items-center gap-2 md:hidden" data-mailbox-mobile-header>
+                <template v-if="selecting">
+                    <h1 class="min-w-0 flex-1 truncate text-xl font-semibold">{{ t('select_messages') }}</h1>
+                    <button type="button" :class="[ui.primaryButton, 'min-h-10']" data-mailbox-selection-done @click="stopSelecting">{{ t('cancel_selection') }}</button>
+                </template>
+                <template v-else>
+                    <div class="min-w-0 flex-1">
+                        <h1 class="min-w-0">
+                            <FolderSheet
+                                :active-id="folder?.id"
+                                :contacts-url="contactsUrl"
+                                :folder-form="folderForm"
+                                :folders="folders"
+                                :label="folder?.label ?? mailbox.name"
+                                :mailbox="mailbox"
+                            />
+                        </h1>
+                        <p :class="[ui.muted, 'truncate']">{{ mailbox.email }}</p>
+                    </div>
+                    <OverflowMenu :items="menuItems" />
+                    <Link v-if="composeUrl" :href="composeUrl" :class="[ui.primaryButton, 'min-h-10']">{{ t('new') }}</Link>
+                </template>
+            </div>
+
+            <div class="hidden items-center justify-between md:flex">
                 <div>
                     <h1 class="text-2xl font-semibold">{{ folder?.label ?? mailbox.name }}</h1>
                     <p :class="ui.muted">{{ mailbox.email }}</p>
@@ -191,9 +407,7 @@ function switchMailbox(event: Event): void {
                         {{ fetchingOlder ? t('fetching_older') : t('fetch_older') }}
                     </button>
                     <NotificationToggle :folder-id="folder?.id ?? null" :mailbox-id="mailbox.id" />
-                    <Link :href="contactsUrl" :class="[ui.button, 'md:hidden']">{{ t('contacts') }}</Link>
                     <Link v-if="settingsUrl" :href="settingsUrl" :class="ui.button">{{ t('settings') }}</Link>
-                    <Link v-if="composeUrl" :href="composeUrl" :class="[ui.primaryButton, 'md:hidden']">{{ t('new') }}</Link>
                 </div>
             </div>
 
@@ -205,9 +419,89 @@ function switchMailbox(event: Event): void {
                 <p :class="ui.muted">{{ syncing }}</p>
             </div>
 
-            <div v-else-if="table" :class="ui.panel">
-                <TableBuilder :table="table" :only="['table', 'folders']" :confirm="confirm" />
+            <div
+                v-else-if="table"
+                ref="list"
+                :class="[ui.panel, 'vue-mailbox-list min-w-0 max-md:border-0 max-md:bg-transparent max-md:p-0 max-md:shadow-none', { 'is-selecting': selecting }]"
+                @click.capture="onListClick"
+                @pointerdown="onPointerDown"
+                @pointermove="onPointerMove"
+                @pointerup="cancelPress"
+                @pointercancel="cancelPress"
+                @contextmenu="onContextMenu"
+            >
+                <TableBuilder :key="tableKey" :table="table" :only="['table', 'folders']" :confirm="confirm" grid-class="grid-cols-1">
+                    <template #tile="{ row }">
+                        <div class="flex min-w-0 items-center gap-2" data-mailbox-row-top>
+                            <span
+                                class="size-2 shrink-0 rounded-full"
+                                :class="isUnread(row) ? 'bg-blue-600 dark:bg-blue-400' : 'bg-transparent'"
+                                aria-hidden="true"
+                            />
+                            <span v-if="isUnread(row)" class="sr-only">{{ t('unread') }}</span>
+                            <span class="min-w-0 flex-1 truncate" :class="isUnread(row) ? 'font-semibold' : 'font-normal'" data-mailbox-row-sender v-html="row.from_name" />
+                            <span class="shrink-0 text-xs font-normal text-gray-500 dark:text-gray-400" data-mailbox-row-date>{{ shortDate(row) }}</span>
+                        </div>
+                        <div class="mt-0.5 flex min-w-0 items-center pl-4 text-sm" data-mailbox-row-subject>
+                            <span class="min-w-0 flex-1 truncate font-normal" v-html="row.subject" />
+                        </div>
+                    </template>
+                </TableBuilder>
             </div>
         </main>
     </div>
 </template>
+
+<style>
+@media (width < 48rem) {
+    .vue-mailbox-list [data-testid="table-columns"],
+    .vue-mailbox-list [data-table-sort] {
+        display: none;
+    }
+
+    .vue-mailbox-list [data-table-grid] > .grid {
+        gap: 0;
+    }
+
+    .vue-mailbox-list [data-testid="table-tile"] {
+        min-height: 3.5rem;
+        padding: 0.625rem 0.25rem;
+        border-width: 0 0 1px;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+        -webkit-touch-callout: none;
+        -webkit-user-select: none;
+        user-select: none;
+    }
+
+    .vue-mailbox-list.is-selecting [data-testid="table-tile"] {
+        padding-right: 2.5rem;
+    }
+
+    .vue-mailbox-list:not(.is-selecting) [data-tile-checkbox],
+    .vue-mailbox-list:not(.is-selecting) [data-table-grid] > div:first-child:has([data-select-all]) {
+        display: none;
+    }
+
+    .vue-mailbox-list [data-bulk-actions-bar]:has(button:disabled) {
+        display: none;
+    }
+
+    .vue-mailbox-list [data-bulk-actions-bar] {
+        position: fixed;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 30;
+        margin: 0;
+        border-width: 1px 0 0;
+        border-radius: 0;
+        padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+    }
+
+    .vue-mailbox-list:has([data-bulk-actions-bar] button:not(:disabled)) {
+        padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+    }
+}
+</style>
