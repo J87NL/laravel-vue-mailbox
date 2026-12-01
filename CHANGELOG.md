@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.1 - 2026-12-01
+- Address book page: "Nieuw contact" moved from the header into the sidebar, on top as a full-width button like "Nieuw bericht" on the folder page, and the sidebar shows the address book as the active item. On a phone the sidebar stays hidden and "Nieuw contact" stays in the header. See `docs/pages/contacts.md#list`.
+- Rebuild the frontend (`npm run build`).
+
 ## 0.19.0 - 2026-12-01
 - Delete an empty folder: a manager of the mailbox (`manageMailbox`) gets "Map verwijderen" on the folder page (on a phone in the "⋯" menu) for a folder with the role `custom`, no messages and no subfolders. It confirms through the `confirm` injection and sends `DELETE {mailbox}/folders/{folder}` (new route `mailbox.folders.destroy`, `manageMailbox`), which runs the core `DeleteFolder`: it deletes the folder on the IMAP server, writes a `folder_deleted` audit entry and removes the folder row, then redirects to the inbox. A system folder, a folder with messages (stored or on the server) or with subfolders is refused with an error on `folder`, shown above the message list. New prop `folderDestroyUrl` and new translations `folder_delete`, `folder_delete_confirm` and `folder_deleted` (nl and en). See `docs/pages/folders.md#deleting-a-folder`.
 - Folder page on a phone: the header with the folder name sticks to the top of the screen while the list scrolls, and Vernieuwen moved from the "⋯" menu into that header as an icon-only button (circular arrows, `aria-label` and `title` "Vernieuwen", spinning while it refreshes), so it no longer scrolls away. The desktop layout does not change. See `docs/pages/folders.md#on-a-phone`.

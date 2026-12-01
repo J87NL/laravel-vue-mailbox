@@ -19,6 +19,10 @@ Route `mailbox.contacts.index` (`GET {mailbox}/contacts`) renders the `vue-mailb
 | `mailbox` | `object` | `email`, `id`, `name` of the mailbox |
 | `table` | `TableData` | The `ContactsTable`, see [Tables](../tables.md#contactstable) |
 
+The page keeps the layout of the folder page: on a wide screen the sidebar shows "Nieuw contact" on top (instead of
+"Nieuw bericht"), the folder list and the address book as the active item, without the form to add a folder. On a phone the sidebar is hidden and "Nieuw
+contact" stays in the header next to Back.
+
 ## Create and edit
 
 Routes `mailbox.contacts.create` and `mailbox.contacts.edit` render the `vue-mailbox.pages.contacts_edit` page,
