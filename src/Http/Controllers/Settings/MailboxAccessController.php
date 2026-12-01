@@ -8,6 +8,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Illuminate\Validation\ValidationException;
 use J87NL\Mailbox\Actions\GrantAccess;
 use J87NL\Mailbox\Contracts\ResolvesAccessors;
 use J87NL\Mailbox\Enums\AccessLevel;
@@ -35,6 +36,12 @@ class MailboxAccessController extends Controller
 
     public function store(Request $request, Mailbox $mailbox, GrantAccess $grant): RedirectResponse
     {
+        if (config('mailbox.access.mode') === 'open') {
+            throw ValidationException::withMessages([
+                'accessor' => __('vue-mailbox::mailbox.access_open'),
+            ]);
+        }
+
         $data = (new AccessForm('', ''))->validate($request);
 
         [$type, $id] = explode(':', $data['accessor'], 2);

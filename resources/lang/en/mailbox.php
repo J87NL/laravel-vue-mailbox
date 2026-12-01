@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'access_open' => 'Open mode: everyone with an account has Read and work on every active mailbox. The access rules below have no effect.',
     'cancel_selection' => 'Done',
     'close' => 'Close',
     'conversation' => 'Conversation',

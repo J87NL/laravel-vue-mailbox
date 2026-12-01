@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'access_open' => 'Open modus: iedereen met een account heeft Lezen en werken op elke actieve mailbox. Toegangsregels hieronder hebben geen effect.',
     'cancel_selection' => 'Klaar',
     'close' => 'Sluiten',
     'conversation' => 'Gesprek',

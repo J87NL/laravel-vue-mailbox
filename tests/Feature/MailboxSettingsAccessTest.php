@@ -335,3 +335,37 @@ it('lets the creator of an inactive mailbox open its settings', function (): voi
         ->get(route('mailbox.folders.show', $mailbox))
         ->assertForbidden();
 });
+
+it('refuses to grant access in open mode and still revokes existing rows', function (): void {
+    config()->set('mailbox.access.mode', 'open');
+    config()->set('mailbox.access.admins', ['admin@example.com']);
+    $mailbox = mailbox();
+    $admin = user(['email' => 'admin@example.com']);
+    $colleague = user();
+    $reader = member($mailbox, AccessLevel::Read);
+
+    $this->actingAs($admin)
+        ->from(route('mailbox.settings.edit', $mailbox))
+        ->post(route('mailbox.settings.access.store', $mailbox), [
+            'accessor' => sprintf('%s:%s', $colleague->getMorphClass(), $colleague->id),
+            'level' => 'read',
+        ])
+        ->assertSessionHasErrors('accessor');
+
+    expect(MailboxAccess::query()
+        ->where('accessor_id', $colleague->id)
+        ->exists())->toBeFalse();
+
+    $access = MailboxAccess::query()
+        ->where('accessor_id', $reader->id)
+        ->sole();
+
+    $this->actingAs($admin)
+        ->from(route('mailbox.settings.edit', $mailbox))
+        ->delete(route('mailbox.settings.access.destroy', [$mailbox, $access]))
+        ->assertSessionHasNoErrors();
+
+    expect(MailboxAccess::query()
+        ->whereKey($access->id)
+        ->exists())->toBeFalse();
+});
