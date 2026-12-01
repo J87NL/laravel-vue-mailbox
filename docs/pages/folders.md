@@ -152,8 +152,11 @@ Below the `md` breakpoint (768 px) the folder page switches to a mail-app layout
 - **Header**: the folder name ("Postvak IN ▾", or the mailbox name when no folder is open) opens a drawer with the
   whole folder tree of the mailbox (nested folders indented, unread counts, the "Niet gesynct" label), the address
   book and "Map toevoegen" (component `FolderSheet`). Choosing a folder closes it; Esc, the close button and a tap
-  next to it do too. The mailbox address is one truncated muted line, and next to it sit one "⋯" overflow menu and the
-  "Nieuw" button. The menu lists Vernieuwen, Oudere berichten ophalen (when there is older mail), Selecteren (for writers),
+  next to it do too. The mailbox address is one truncated muted line, and next to it sit an icon-only Vernieuwen button
+  (circular arrows, labelled "Vernieuwen" for screen readers and as tooltip, spinning while it refreshes), one "⋯"
+  overflow menu and the "Nieuw" button. The header sticks to the top of the screen while the list scrolls
+  (`sticky top-0`, with its own background and bottom border), so Vernieuwen stays in reach. In an app whose own top bar
+  is sticky too, the header slides under it; override that in a copied `Index.vue`. The menu lists Oudere berichten ophalen (when there is older mail), Selecteren (for writers),
   Adresboek, Instellingen (for managers), Map verwijderen (when `folderDestroyUrl` is set), the in-tab notifications toggle (unless switched off), the items your app
   adds through the [mailbox menu](../frontend/components.md#mailbox-menu) and, with the mailbox switcher on, "Naar
   {mailbox}" for every other mailbox. The sidebar with the folders is hidden; the drawer replaces it.

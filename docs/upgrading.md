@@ -9,6 +9,8 @@ Run `composer update j87nl/laravel-vue-mailbox` and read the section for every v
   `composer update j87nl/laravel-mailbox j87nl/laravel-vue-mailbox`. Nothing to publish or migrate.
 - New route `mailbox.folders.destroy` (`manageMailbox`) and new prop `folderDestroyUrl` on the folder page. An app with a
   copied `Index.vue` gets no delete button until it adds one, see [Deleting a folder](pages/folders.md#deleting-a-folder).
+- On a phone the folder header is sticky and Vernieuwen is an icon button in it instead of a menu item. A copied
+  `Index.vue` keeps the old header.
 - Rebuild the frontend (`npm run build`).
 
 ## 0.18.1: access section in open mode

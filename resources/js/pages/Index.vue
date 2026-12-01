@@ -184,10 +184,6 @@ const otherMailboxes = computed(() => props.mailboxes.filter((item) => item.id !
 const menuItems = computed((): MailboxMenuItem[] => {
     const items: MailboxMenuItem[] = []
 
-    if (props.refreshUrl) {
-        items.push({ key: 'refresh', label: refreshing.value ? t('refreshing') : t('refresh'), disabled: refreshing.value, onSelect: refresh })
-    }
-
     if (props.olderMessagesUrl || fetchingOlder.value) {
         items.push({ key: 'older', label: fetchingOlder.value ? t('fetching_older') : t('fetch_older'), disabled: fetchingOlder.value, onSelect: fetchOlder })
     }
@@ -357,7 +353,7 @@ function switchMailbox(event: Event): void {
 <template>
     <Head :title="folder ? `${folder.label} · ${mailbox.name}` : mailbox.name" />
 
-    <div class="flex h-full flex-1 gap-4 p-4">
+    <div class="flex h-full flex-1 gap-4 p-4 max-md:h-auto max-md:min-h-full">
         <aside class="hidden w-60 shrink-0 flex-col gap-4 md:flex">
             <Link v-if="composeUrl" :href="composeUrl" :class="[ui.primaryButton, 'w-full']">{{ t('compose') }}</Link>
 
@@ -376,7 +372,7 @@ function switchMailbox(event: Event): void {
         </aside>
 
         <main class="flex min-w-0 flex-1 flex-col gap-4">
-            <div class="flex min-w-0 items-center gap-2 md:hidden" data-mailbox-mobile-header>
+            <div class="sticky top-0 z-20 -mx-4 -mt-4 flex min-w-0 items-center gap-2 border-b border-gray-200 bg-white px-4 py-2 md:hidden dark:border-gray-700 dark:bg-gray-900" data-mailbox-mobile-header>
                 <template v-if="selecting">
                     <h1 class="min-w-0 flex-1 truncate text-xl font-semibold">{{ t('select_messages') }}</h1>
                     <button type="button" :class="[ui.primaryButton, 'min-h-10']" data-mailbox-selection-done @click="stopSelecting">{{ t('cancel_selection') }}</button>
@@ -395,6 +391,18 @@ function switchMailbox(event: Event): void {
                         </h1>
                         <p :class="[ui.muted, 'truncate']">{{ mailbox.email }}</p>
                     </div>
+                    <button
+                        v-if="refreshUrl"
+                        type="button"
+                        :class="[ui.button, 'min-h-10 min-w-10 px-2']"
+                        :disabled="refreshing"
+                        :aria-label="refreshing ? t('refreshing') : t('refresh')"
+                        :title="t('refresh')"
+                        data-mailbox-refresh
+                        @click="refresh"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" :class="{ 'animate-spin': refreshing }" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" /></svg>
+                    </button>
                     <OverflowMenu :items="menuItems" />
                     <Link v-if="composeUrl" :href="composeUrl" :class="[ui.primaryButton, 'min-h-10']">{{ t('new') }}</Link>
                 </template>
