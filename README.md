@@ -95,7 +95,7 @@ The default pages read their texts from the Inertia prop `vue_mailbox_translatio
 
 | Page (`vue-mailbox.pages.*`) | Props |
 |---|---|
-| `mailbox/Index` | `composeUrl`, `contactsUrl`, `folder` (`id`, `label`, `name`, `role`, `syncs`) or null, `folderForm`, `folders`, `mailbox`, `mailboxes`, `olderMessagesUrl`, `refreshUrl`, `settingsUrl`, `syncNotice`, `syncing`, `table` |
+| `mailbox/Index` | `composeUrl`, `contactsUrl`, `folder` (`id`, `label`, `name`, `role`, `syncs`) or null, `folderDestroyUrl`, `folderForm`, `folders`, `mailbox`, `mailboxes`, `olderMessagesUrl`, `refreshUrl`, `settingsUrl`, `syncNotice`, `syncing`, `table` |
 | `mailbox/Show` | `actionsUrl`, `attachments`, `backUrl`, `composeUrl`, `contactUrl`, `conversation`, `folders`, `hasRemoteImages`, `history`, `html`, `imageOrigin`, `mailbox`, `message`, `remoteImages`, `spam`, `spamSuggested` |
 | `mailbox/Compose` | `backUrl`, `folders`, `form`, `mailbox`, `mode` |
 | `mailbox/Contacts/Index` | `backUrl`, `createUrl`, `folders`, `mailbox`, `table` |

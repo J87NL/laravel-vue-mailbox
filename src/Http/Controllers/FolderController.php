@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 use J87NL\Mailbox\Actions\CreateFolder;
+use J87NL\Mailbox\Actions\DeleteFolder;
 use J87NL\Mailbox\Enums\FolderRole;
 use J87NL\Mailbox\Forms\FolderForm;
 use J87NL\Mailbox\Jobs\FetchOlderMessagesJob;
@@ -98,6 +99,15 @@ class FolderController extends Controller
         return redirect()->route(config('vue-mailbox.routes.name').'folders.show', [$mailbox, $folder]);
     }
 
+    public function destroy(Request $request, Mailbox $mailbox, MailboxFolder $folder, DeleteFolder $deleteFolder): RedirectResponse
+    {
+        $deleteFolder->handle($folder, $request->user());
+
+        return redirect()
+            ->route(config('vue-mailbox.routes.name').'folders.show', $mailbox)
+            ->with('success', __('vue-mailbox::mailbox.folder_deleted'));
+    }
+
     private function inbox(Mailbox $mailbox, SyncFolders $syncFolders): ?MailboxFolder
     {
         $inbox = $mailbox->folderWithRole(FolderRole::Inbox);
@@ -120,6 +130,15 @@ class FolderController extends Controller
         return (int) $folder->message_count > $folder->messages()->count();
     }
 
+    private function folderDestroyUrl(Mailbox $mailbox, ?MailboxFolder $folder): ?string
+    {
+        if (is_null($folder) || Gate::denies('manageMailbox', $mailbox) || ! app(DeleteFolder::class)->deletable($folder)) {
+            return null;
+        }
+
+        return route(config('vue-mailbox.routes.name').'folders.destroy', [$mailbox, $folder]);
+    }
+
     private function render(Mailbox $mailbox, ?MailboxFolder $folder): Response
     {
         $routes = config('vue-mailbox.routes.name');
@@ -135,6 +154,7 @@ class FolderController extends Controller
                 'role' => $folder->role->value,
                 'syncs' => ! $folder->skipsSync(),
             ],
+            'folderDestroyUrl' => fn (): ?string => $this->folderDestroyUrl($mailbox, $folder),
             'folderForm' => fn (): ?FormConfig => $canWork ? FolderForm::make($mailbox, route($routes.'folders.store', $mailbox)) : null,
             'folders' => fn (): array => $this->tree->for($mailbox),
             'mailbox' => [

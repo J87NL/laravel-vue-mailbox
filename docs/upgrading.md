@@ -3,6 +3,14 @@
 Run `composer update j87nl/laravel-vue-mailbox` and read the section for every version you skip. The
 [changelog](https://github.com/J87NL/laravel-vue-mailbox/blob/main/CHANGELOG.md) lists every change.
 
+## From 0.18 to 0.19: deleting folders
+
+- Needs `j87nl/laravel-mailbox` ^0.16 for the `DeleteFolder` action. Run
+  `composer update j87nl/laravel-mailbox j87nl/laravel-vue-mailbox`. Nothing to publish or migrate.
+- New route `mailbox.folders.destroy` (`manageMailbox`) and new prop `folderDestroyUrl` on the folder page. An app with a
+  copied `Index.vue` gets no delete button until it adds one, see [Deleting a folder](pages/folders.md#deleting-a-folder).
+- Rebuild the frontend (`npm run build`).
+
 ## 0.18.1: access section in open mode
 
 - In open mode the settings edit page passes the new prop `accessOpen` (`true`) and `accessForm` as `null`, and

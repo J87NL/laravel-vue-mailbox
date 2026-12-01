@@ -91,6 +91,7 @@ screen gets no notification while the tab is visible and has focus. See [Browser
 | `composeUrl` | `string \| null` | Compose URL, `null` without `workInMailbox` |
 | `contactsUrl` | `string` | Address book URL |
 | `folder` | `object \| null` | `id`, `label`, `name`, `role`, `syncs` of the open folder, `null` while syncing |
+| `folderDestroyUrl` | `string \| null` | `mailbox.folders.destroy` URL of the open folder when it can be deleted (role `custom`, no messages, no subfolders) and the user has `manageMailbox`, otherwise `null`, see [Deleting a folder](#deleting-a-folder) |
 | `folderForm` | `FormSchema \| null` | Form to add a folder, `null` without `workInMailbox` |
 | `folders` | `MailboxFolder[]` | Selectable folders of the mailbox, see below |
 | `mailbox` | `object` | `email`, `id`, `name` of the mailbox |
@@ -102,7 +103,7 @@ screen gets no notification while the tab is visible and has focus. See [Browser
 | `syncing` | `string \| null` | Translated "syncing" notice while there is no folder yet |
 | `table` | `TableData \| null` | The message table, `null` while syncing |
 
-`folderForm`, `folders`, `mailboxes` and `olderMessagesUrl` are lazy closures. A partial reload that asks only for
+`folderDestroyUrl`, `folderForm`, `folders`, `mailboxes` and `olderMessagesUrl` are lazy closures. A partial reload that asks only for
 `table` does not compute them, so polling the message list does not query the folder list again.
 
 ### Mailbox switcher
@@ -153,7 +154,7 @@ Below the `md` breakpoint (768 px) the folder page switches to a mail-app layout
   book and "Map toevoegen" (component `FolderSheet`). Choosing a folder closes it; Esc, the close button and a tap
   next to it do too. The mailbox address is one truncated muted line, and next to it sit one "⋯" overflow menu and the
   "Nieuw" button. The menu lists Vernieuwen, Oudere berichten ophalen (when there is older mail), Selecteren (for writers),
-  Adresboek, Instellingen (for managers), the in-tab notifications toggle (unless switched off), the items your app
+  Adresboek, Instellingen (for managers), Map verwijderen (when `folderDestroyUrl` is set), the in-tab notifications toggle (unless switched off), the items your app
   adds through the [mailbox menu](../frontend/components.md#mailbox-menu) and, with the mailbox switcher on, "Naar
   {mailbox}" for every other mailbox. The sidebar with the folders is hidden; the drawer replaces it.
 - **List**: `MessagesTable` uses the TableBuilder tile layout below `md` (`gridBelow('md')`) and the page fills the
@@ -181,6 +182,22 @@ stylesheet in `Index.vue`. A copied `Index.vue` keeps the desktop layout unless 
 `parent_id`. A parent folder of another mailbox answers `404`. The folder is created on the IMAP server through the core
 [`CreateFolder`](https://github.com/J87NL/laravel-mailbox/blob/main/docs/message-actions.md#creating-folders) action,
 and the user lands on the new folder.
+
+## Deleting a folder
+
+A manager of the mailbox (`manageMailbox`) can delete an empty folder they or someone else created, for example a stray
+`INBOX.Prullenbak` next to the real trash. The folder page then shows "Map verwijderen" in the toolbar (on a phone in
+the "⋯" menu). It asks for confirmation through the `confirm` injection ("Map "…" verwijderen? Dit kan niet ongedaan
+worden gemaakt."), never `window.confirm`, and sends `DELETE {mailbox}/folders/{folder}` (`mailbox.folders.destroy`).
+
+The button only shows when `folderDestroyUrl` is set: the folder has the role `custom`, no stored messages, a
+`message_count` of 0 and no subfolders. The route runs the core
+[`DeleteFolder`](https://github.com/J87NL/laravel-mailbox/blob/main/docs/message-actions.md#deleting-folders) action,
+which checks the same again, also asks the IMAP server whether the folder is empty, deletes it there, writes a
+`folder_deleted` audit entry and removes the folder row. The user lands on the inbox with a `success` flash message
+("Map verwijderd."). When the core refuses (system folder, messages, subfolders) nothing is deleted and the error is set
+on `folder`; the default page shows it above the message list. A folder of another mailbox answers `404`, a user without
+`manageMailbox` gets `403`.
 
 ## Message actions
 

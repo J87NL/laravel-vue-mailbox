@@ -51,6 +51,7 @@ mailbox, so a message of another mailbox answers `404`.
 | GET | `{mailbox}/messages/{message}/attachments/{index}` | `mailbox.attachments.download` | `accessMailbox` |
 | GET | `{mailbox}/contacts` | `mailbox.contacts.index` | `accessMailbox` |
 | POST | `{mailbox}/folders` | `mailbox.folders.store` | `workInMailbox` |
+| DELETE | `{mailbox}/folders/{folder}` | `mailbox.folders.destroy` | `manageMailbox` |
 | POST | `{mailbox}/messages/actions` | `mailbox.messages.actions` | `workInMailbox` |
 | GET | `{mailbox}/compose` | `mailbox.compose.create` | `workInMailbox` |
 | POST | `{mailbox}/compose` | `mailbox.compose.store` | `workInMailbox` |

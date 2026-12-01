@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link, router } from '@inertiajs/vue3'
+import { Head, Link, router, usePage } from '@inertiajs/vue3'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import Form from '@form-builder/components/Form.vue'
 import type { FormSchema } from '@form-builder/types/form-builder'
@@ -22,6 +22,7 @@ const props = defineProps<{
     composeUrl: string | null
     contactsUrl: string
     folder: { id: number; label: string; name: string; role: string; syncs: boolean } | null
+    folderDestroyUrl?: string | null
     folderForm: FormSchema | null
     folders: MailboxFolder[]
     mailbox: MailboxSummary
@@ -35,6 +36,18 @@ const props = defineProps<{
 }>()
 
 const { t } = useMailboxTranslations()
+
+const page = usePage()
+
+const folderError = computed(() => (page.props.errors as Record<string, string> | undefined)?.folder ?? null)
+
+async function deleteFolder(): Promise<void> {
+    if (!props.folderDestroyUrl || !props.folder || !(await confirm(t('folder_delete_confirm', { name: props.folder.label })))) {
+        return
+    }
+
+    router.delete(props.folderDestroyUrl)
+}
 
 const refreshing = ref(false)
 
@@ -187,6 +200,10 @@ const menuItems = computed((): MailboxMenuItem[] => {
 
     if (props.settingsUrl) {
         items.push({ key: 'settings', label: t('settings'), href: props.settingsUrl })
+    }
+
+    if (props.folderDestroyUrl) {
+        items.push({ key: 'delete-folder', label: t('folder_delete'), onSelect: deleteFolder })
     }
 
     if (notifications.state.value !== 'unavailable') {
@@ -408,8 +425,11 @@ function switchMailbox(event: Event): void {
                     </button>
                     <NotificationToggle :folder-id="folder?.id ?? null" :mailbox-id="mailbox.id" />
                     <Link v-if="settingsUrl" :href="settingsUrl" :class="ui.button">{{ t('settings') }}</Link>
+                    <button v-if="folderDestroyUrl" type="button" :class="ui.dangerButton" data-mailbox-delete-folder @click="deleteFolder">{{ t('folder_delete') }}</button>
                 </div>
             </div>
+
+            <p v-if="folderError" class="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800 dark:bg-red-950 dark:text-red-200" role="alert">{{ folderError }}</p>
 
             <div v-if="syncNotice" :class="[ui.panel, 'bg-amber-50 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-100']" role="note">
                 {{ syncNotice }}

@@ -74,6 +74,14 @@ Route::prefix(config('vue-mailbox.routes.prefix'))
 
             Route::prefix('{mailbox}')
                 ->whereNumber('mailbox')
+                ->middleware('can:manageMailbox,mailbox')
+                ->scopeBindings()
+                ->group(function (): void {
+                    Route::delete('folders/{folder}', [FolderController::class, 'destroy'])->name('folders.destroy');
+                });
+
+            Route::prefix('{mailbox}')
+                ->whereNumber('mailbox')
                 ->middleware('can:accessMailbox,mailbox')
                 ->scopeBindings()
                 ->group(function (): void {

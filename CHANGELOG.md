@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.0 - 2026-12-01
+- Delete an empty folder: a manager of the mailbox (`manageMailbox`) gets "Map verwijderen" on the folder page (on a phone in the "⋯" menu) for a folder with the role `custom`, no messages and no subfolders. It confirms through the `confirm` injection and sends `DELETE {mailbox}/folders/{folder}` (new route `mailbox.folders.destroy`, `manageMailbox`), which runs the core `DeleteFolder`: it deletes the folder on the IMAP server, writes a `folder_deleted` audit entry and removes the folder row, then redirects to the inbox. A system folder, a folder with messages (stored or on the server) or with subfolders is refused with an error on `folder`, shown above the message list. New prop `folderDestroyUrl` and new translations `folder_delete`, `folder_delete_confirm` and `folder_deleted` (nl and en). See `docs/pages/folders.md#deleting-a-folder`.
+- Requires `j87nl/laravel-mailbox` ^0.16. Rebuild the frontend (`npm run build`). See `docs/upgrading.md`.
+
 ## 0.18.1 - 2026-12-01
 - Settings edit page in open mode (core `access.mode` `open`): the access section shows the notice "Open modus: iedereen met een account heeft Lezen en werken op elke actieve mailbox. Toegangsregels hieronder hebben geen effect." above the access table and no longer offers the form to add access, because open mode never reads the access rows. Existing rows stay listed with their delete button, so they can be cleaned up. New prop `accessOpen`, and `accessForm` is `null` in open mode. Restricted mode does not change. See `docs/pages/settings.md#open-mode`.
 - `mailbox.settings.access.store` refuses new access in open mode with a validation error on `accessor`, so the route matches the page.
