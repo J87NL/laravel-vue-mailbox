@@ -39,6 +39,7 @@ class MailboxSettingsController extends Controller
     {
         return Inertia::render(config('vue-mailbox.pages.settings_edit'), [
             'accessForm' => null,
+            'accessOpen' => false,
             'accessTable' => null,
             'backUrl' => route($this->routes().'settings.index'),
             'destroyUrl' => null,
@@ -70,11 +71,14 @@ class MailboxSettingsController extends Controller
 
     public function edit(Mailbox $mailbox): Response
     {
+        $accessOpen = config('mailbox.access.mode') === 'open';
+
         return Inertia::render(config('vue-mailbox.pages.settings_edit'), [
-            'accessForm' => AccessForm::make(
+            'accessForm' => $accessOpen ? null : AccessForm::make(
                 route($this->routes().'settings.access.store', $mailbox),
                 route($this->routes().'settings.accessors', $mailbox),
             ),
+            'accessOpen' => $accessOpen,
             'accessTable' => MailboxAccessTable::build($mailbox),
             'backUrl' => route($this->routes().'settings.index'),
             'destroyUrl' => Gate::allows('manageMailboxes') ? route($this->routes().'settings.destroy', $mailbox) : null,

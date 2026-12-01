@@ -33,7 +33,8 @@ Routes `mailbox.settings.create` (`manageMailboxes`) and `mailbox.settings.edit`
 
 | Prop | Type | Description |
 |---|---|---|
-| `accessForm` | `FormSchema \| null` | Form to grant access, `null` when creating |
+| `accessForm` | `FormSchema \| null` | Form to grant access, `null` when creating and in open mode |
+| `accessOpen` | `boolean` | `true` when the core access mode is `open`, see [Open mode](#open-mode) |
 | `accessTable` | `TableData \| null` | The `MailboxAccessTable`, `null` when creating |
 | `backUrl` | `string` | The mailbox list |
 | `destroyUrl` | `string \| null` | Delete URL, only with `manageMailboxes` when editing |
@@ -82,6 +83,21 @@ per user. A shorter term returns `[]`.
 core [`GrantAccess`](https://github.com/J87NL/laravel-mailbox/blob/main/docs/access.md#granting-and-revoking) action and
 redirect back. When the core refuses a change, for example revoking the last manager, the error is set on `accessor`.
 The default page shows that error above the access table.
+
+### Open mode
+
+With the core `access.mode` set to `open` (`MAILBOX_ACCESS_MODE=open`), every admitted user gets `Read and work`
+(`write`) on every active mailbox and the core never reads the access rows; only the `access.admins` get `Manage`. See
+the core [access docs](https://github.com/J87NL/laravel-mailbox/blob/main/docs/access.md). The edit page then says so:
+
+- `accessOpen` is `true` and `accessForm` is `null`. The default page shows the notice "Open modus: iedereen met een
+  account heeft Lezen en werken op elke actieve mailbox. Toegangsregels hieronder hebben geen effect." (translation
+  `access_open`) above the access table and no form to add access.
+- The access table still lists the existing rows with their delete button, so they can be cleaned up.
+- `mailbox.settings.access.store` refuses every grant with a validation error on `accessor` (the same `access_open`
+  text) and stores nothing. Revoking works as in restricted mode.
+
+In restricted mode `accessOpen` is `false` and nothing changes.
 
 ## Message templates
 

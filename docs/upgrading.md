@@ -3,6 +3,15 @@
 Run `composer update j87nl/laravel-vue-mailbox` and read the section for every version you skip. The
 [changelog](https://github.com/J87NL/laravel-vue-mailbox/blob/main/CHANGELOG.md) lists every change.
 
+## 0.18.1: access section in open mode
+
+- In open mode the settings edit page passes the new prop `accessOpen` (`true`) and `accessForm` as `null`, and
+  `mailbox.settings.access.store` refuses new access. See [Open mode](pages/settings.md#open-mode).
+- An app with a copied `Settings/Edit` page that renders the access section only when `accessForm` is set hides the
+  whole section in open mode. Copy the page again, or show the section on `accessTable`, the notice on `accessOpen`
+  with `t('access_open')`, and the form on `accessForm`.
+- Rebuild the frontend (`npm run build`). Nothing to publish or migrate.
+
 ## From 0.17 to 0.18: phone layout
 
 - Rebuild the frontend (`npm run build`). Below 768 px the folder page, message view and compose page use the new

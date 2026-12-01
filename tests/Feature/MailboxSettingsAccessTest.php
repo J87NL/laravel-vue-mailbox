@@ -336,6 +336,35 @@ it('lets the creator of an inactive mailbox open its settings', function (): voi
         ->assertForbidden();
 });
 
+it('hides the access form and flags open mode on the edit page', function (): void {
+    config()->set('mailbox.access.mode', 'open');
+    config()->set('mailbox.access.admins', ['admin@example.com']);
+    $mailbox = mailbox();
+    $colleague = member($mailbox, AccessLevel::Read);
+
+    $this->actingAs(user(['email' => 'admin@example.com']))
+        ->get(route('mailbox.settings.edit', $mailbox))
+        ->assertOk()
+        ->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page
+            ->where('accessForm', null)
+            ->where('accessOpen', true)
+            ->has('accessTable.data', 1)
+            ->where('accessTable.data.0.id', MailboxAccess::query()
+                ->where('accessor_id', $colleague->id)
+                ->sole()->id));
+});
+
+it('shows the access form and no open mode flag in restricted mode', function (): void {
+    $mailbox = mailbox();
+
+    $this->actingAs(member($mailbox, AccessLevel::Manage))
+        ->get(route('mailbox.settings.edit', $mailbox))
+        ->assertOk()
+        ->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page
+            ->has('accessForm.fields')
+            ->where('accessOpen', false));
+});
+
 it('refuses to grant access in open mode and still revokes existing rows', function (): void {
     config()->set('mailbox.access.mode', 'open');
     config()->set('mailbox.access.admins', ['admin@example.com']);

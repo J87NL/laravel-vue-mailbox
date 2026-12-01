@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.18.1 - 2026-12-01
+- Settings edit page in open mode (core `access.mode` `open`): the access section shows the notice "Open modus: iedereen met een account heeft Lezen en werken op elke actieve mailbox. Toegangsregels hieronder hebben geen effect." above the access table and no longer offers the form to add access, because open mode never reads the access rows. Existing rows stay listed with their delete button, so they can be cleaned up. New prop `accessOpen`, and `accessForm` is `null` in open mode. Restricted mode does not change. See `docs/pages/settings.md#open-mode`.
+- `mailbox.settings.access.store` refuses new access in open mode with a validation error on `accessor`, so the route matches the page.
+- New translation `access_open` (nl and en).
+- Rebuild the frontend (`npm run build`). See `docs/upgrading.md`.
+
 ## 0.18.0 - 2026-11-30
 - Phone layout below 768 px. Folder page: the folder name opens a drawer with the whole folder tree, unread counts, the address book and "Map toevoegen" (new component `FolderSheet`), the address one truncated line, and the toolbar buttons move into one "⋯" menu (new component `OverflowMenu`) next to "Nieuw". The message list becomes a two-line mail-app list (sender and date, subject with paperclip and conversation count, a dot and bold for unread) through the TableBuilder tile layout (`MessagesTable` now has `gridBelow('md')`), with a full-width search and no column picker or sort select. Checkboxes and the bulk actions bar only appear in selection mode (menu "Selecteren" or a long press), and the bar sticks to the bottom of the screen once a row is selected. The desktop layout, including the always visible bulk actions bar of 0.17, does not change; on desktop only the frame change below and long subjects wrapping instead of overflowing are new. See `docs/pages/folders.md#on-a-phone`.
 - Short dates in the phone list: "17:45" today, the weekday for the six days before, "24 nov" this year, "24-11-2025" before, in the display timezone and the app locale. New hidden column `received_short` (`MessagesTable::SHORT_DATE`) and class `J87NL\VueMailbox\Support\ShortDate`. See `docs/tables.md#messagestable`.
