@@ -39,6 +39,19 @@ export interface MailboxAttachment {
     index?: number
     url: string
     preview_url?: string | null
+    actions_url?: string | null
+}
+
+export interface MailboxAttachmentActionTarget {
+    value: string
+    label: string
+}
+
+export interface MailboxAttachmentAction {
+    key: string
+    label: string
+    target_label: string
+    targets: MailboxAttachmentActionTarget[]
 }
 
 export interface AuditEntry {

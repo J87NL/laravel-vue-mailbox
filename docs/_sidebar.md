@@ -17,6 +17,7 @@
     - [Components and helpers](frontend/components.md)
 - [Browser notifications](notifications.md)
 - [Inline images](inline-images.md)
+- [Attachment actions](attachment-actions.md)
 - [Artisan commands](artisan-commands.md)
 - [Security](security.md)
 - [Testing and development](testing.md)

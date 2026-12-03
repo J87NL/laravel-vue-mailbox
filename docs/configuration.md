@@ -70,6 +70,8 @@ to the copy (`mailbox/Index` becomes `Mailbox/Index`). A name you changed yourse
 ## Message list
 
 ```php
+'attachment_actions' => [],
+
 'browser_notifications' => true,
 
 'mailbox_switcher' => true,
@@ -81,6 +83,7 @@ to the copy (`mailbox/Index` becomes `Mailbox/Index`). A name you changed yourse
 
 | Key | Default | Description |
 |---|---|---|
+| `attachment_actions` | `[]` | Classes implementing `J87NL\VueMailbox\Contracts\AttachmentAction`, offered per attachment on the message view. See [Attachment actions](attachment-actions.md) |
 | `browser_notifications` | `true` | Offer the in-tab [browser notifications](notifications.md). Set to `false` when the host sends Web Push itself: the toggle and the menu item disappear and `mailbox.notifications` answers `404` |
 | `mailbox_switcher` | `true` | Offer the other mailboxes in a select on the folder page. Set to `false` when the host menu lists every mailbox, see [Navigation](navigation.md) |
 | `per_page` | `50` | Messages per page in the message table |

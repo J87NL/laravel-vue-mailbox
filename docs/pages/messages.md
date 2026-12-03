@@ -63,6 +63,7 @@ toolbar and the full-screen view share it. A copied page uses `useOpenNextAfterA
 | Prop | Type | Description |
 |---|---|---|
 | `actionsUrl` | `string \| null` | `mailbox.messages.actions` URL, `null` without `workInMailbox` |
+| `attachmentActions` | `MailboxAttachmentAction[]` | The app's [attachment actions](../attachment-actions.md) this user may run, empty when none are configured or allowed |
 | `attachments` | `MailboxAttachment[]` | Downloadable attachments, see below |
 | `backUrl` | `string` | URL of the message's folder, with the list query (see below) |
 | `composeUrl` | `string \| null` | Compose URL, `null` without `workInMailbox` |
@@ -158,7 +159,9 @@ page shows them above the message, with the open message marked. See the core
 
 Each item of `attachments` is the stored attachment metadata (`filename`, `content_type`, `content_id`, `inline`)
 plus `index` (its position among the parts of the message), a `url` to `mailbox.attachments.download`, a
-`preview_url` to `mailbox.attachments.preview` for the types that can be previewed (`null` for others). Inline parts with a content id are left out: they show in the message
+`preview_url` to `mailbox.attachments.preview` for the types that can be previewed (`null` for others) and an
+`actions_url` to `mailbox.attachments.actions` (`null` when the user may run no
+[attachment action](../attachment-actions.md)). Inline parts with a content id are left out: they show in the message
 itself through [Inline images](../inline-images.md).
 
 `GET {mailbox}/messages/{message}/attachments/{index}` streams the attachment as a download:
@@ -170,8 +173,9 @@ itself through [Inline images](../inline-images.md).
 ### Preview
 
 Images (GIF, JPEG, PNG, WebP and SVG) and PDFs open in a dialog instead of downloading. The dialog shows the filename,
-the image or the PDF in the browser's own PDF viewer, a Download button and Close. Esc,
-Close and a click outside the dialog close it, and focus returns to the attachment. Other types keep downloading on a
+the image or the PDF in the browser's own PDF viewer, a Download button, the app's attachment actions and Close. Esc,
+Close and a click outside the dialog close it, and focus returns to the attachment. Once focus is inside the browser's
+PDF viewer, the viewer keeps Esc to itself: Tab back to Close, or click outside. Other types keep downloading on a
 click. A click with a modifier key (Ctrl, Cmd, Shift, Alt) or the middle button still downloads, because the chip
 stays a link to `url`.
 
@@ -184,7 +188,8 @@ download) streams the attachment inline:
 - `Content-Type` is that media type, with `Content-Disposition: inline`, `X-Content-Type-Options: nosniff` and
   `Cache-Control: private, max-age=3600`
 - SVG gets `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox`, like an inline image.
-  A PDF gets no `sandbox` policy, because that stops Chrome's PDF viewer from rendering it
+  A PDF gets only `Content-Security-Policy: frame-ancestors 'self'` and no `sandbox`, because `sandbox` stops Chrome's
+  PDF viewer from rendering it
 - an unknown index, or a message that no longer exists on the server, answers `404`
 
 The dialog is the package component `ModalDialog`, see [Components and helpers](../frontend/components.md#modaldialog).

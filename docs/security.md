@@ -44,6 +44,8 @@ One route works differently:
 - The preview serves only five image types and PDF inline, with their own `Content-Type` and `nosniff`; every other
   type answers `404`. SVG gets the same locked-down policy with `sandbox` as an inline image. See
   [Preview](pages/messages.md#preview).
+- [Attachment actions](attachment-actions.md) run only for a configured action whose `authorize()` passes, with a
+  target from its own `targets()`. They copy the attachment; the content type they get is the sender's claim.
 - Inline parts are only served for five image types. SVG images get a locked-down policy with `sandbox`. See
   [Inline images](inline-images.md).
 - Sent mail never carries a signed inline URL: quoted images are sent as embedded parts and pasted signed URLs are

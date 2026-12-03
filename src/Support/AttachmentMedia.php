@@ -22,6 +22,8 @@ class AttachmentMedia
 
     public const SVG_POLICY = "default-src 'none'; style-src 'unsafe-inline'; sandbox";
 
+    public const PDF_POLICY = "frame-ancestors 'self'";
+
     public static function type(string $contentType): string
     {
         return strtolower(trim(explode(';', $contentType)[0]));

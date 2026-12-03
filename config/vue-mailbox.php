@@ -22,6 +22,8 @@ return [
         'show' => 'mailbox/Show',
     ],
 
+    'attachment_actions' => [],
+
     'browser_notifications' => true,
 
     'mailbox_switcher' => true,

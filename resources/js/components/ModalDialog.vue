@@ -1,3 +1,7 @@
+<script lang="ts">
+const openModals: symbol[] = []
+</script>
+
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, ref, useId, watch } from 'vue'
 import { useMailboxTranslations } from '../translations'
@@ -21,6 +25,8 @@ const overlay = ref<HTMLElement | null>(null)
 const panel = ref<HTMLElement | null>(null)
 const titleId = useId()
 
+const id = Symbol('modal')
+
 let active = false
 let opener: HTMLElement | null = null
 let previousOverflow = ''
@@ -42,17 +48,33 @@ function releaseOutside(): void {
     inerted = []
 }
 
+function onKeydown(event: KeyboardEvent): void {
+    if (event.key !== 'Escape' || openModals[openModals.length - 1] !== id) {
+        return
+    }
+
+    event.preventDefault()
+    event.stopPropagation()
+    emit('close')
+}
+
 async function activate(): Promise<void> {
     if (active) {
         return
     }
 
     active = true
+    openModals.push(id)
+    document.addEventListener('keydown', onKeydown, true)
     opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
     previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
 
     await nextTick()
+
+    if (!active) {
+        return
+    }
 
     if (overlay.value) {
         inertOutside(overlay.value)
@@ -67,6 +89,8 @@ function deactivate(): void {
     }
 
     active = false
+    openModals.splice(openModals.indexOf(id), 1)
+    document.removeEventListener('keydown', onKeydown, true)
     document.body.style.overflow = previousOverflow
     releaseOutside()
     opener?.focus()
@@ -93,7 +117,6 @@ onBeforeUnmount(deactivate)
             ref="overlay"
             class="fixed inset-0 z-50 flex items-center justify-center p-2 md:p-6"
             data-mailbox-modal
-            @keydown.esc.stop.prevent="emit('close')"
         >
             <button type="button" class="absolute inset-0 bg-black/50" :aria-label="t('close')" tabindex="-1" @click="emit('close')" />
             <div

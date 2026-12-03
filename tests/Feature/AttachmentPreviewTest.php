@@ -58,7 +58,7 @@ it('serves images and pdfs inline for preview', function (string $type, ?string 
     'jpeg' => ['image/jpeg', null],
     'png' => ['image/png', null],
     'webp' => ['image/webp', null],
-    'pdf' => ['application/pdf', null],
+    'pdf' => ['application/pdf', "frame-ancestors 'self'"],
     'svg' => ['image/svg+xml', "default-src 'none'; style-src 'unsafe-inline'; sandbox"],
 ]);
 
@@ -116,4 +116,38 @@ it('gives only previewable attachments a preview url', function (): void {
             ->where('attachments.0.preview_url', route('mailbox.attachments.preview', [$mailbox, $message, 0]))
             ->where('attachments.1.preview_url', route('mailbox.attachments.preview', [$mailbox, $message, 1]))
             ->where('attachments.2.preview_url', null));
+});
+
+it('judges the preview on the part on the server, not on the stored type', function (): void {
+    $mailbox = mailbox();
+    $message = messageWithAttachments($mailbox, [
+        ['<script>alert(1)</script>', 'photo.png', 'text/html'],
+    ]);
+    $message->update([
+        'attachments' => [
+            [
+                'content_id' => null,
+                'content_type' => 'image/png',
+                'filename' => 'photo.png',
+                'inline' => false,
+            ],
+        ],
+    ]);
+
+    $this->actingAs(member($mailbox, AccessLevel::Read))
+        ->get(route('mailbox.attachments.preview', [$mailbox, $message, 0]))
+        ->assertNotFound();
+});
+
+it('previews a type with parameters and upper case under its plain media type', function (): void {
+    $mailbox = mailbox();
+    $message = messageWithAttachments($mailbox, [
+        ['%PDF-1.4', 'report.pdf', 'Application/PDF; name=report.pdf'],
+    ]);
+
+    $response = $this->actingAs(member($mailbox, AccessLevel::Read))
+        ->get(route('mailbox.attachments.preview', [$mailbox, $message, 0]))
+        ->assertOk();
+
+    expect($response->headers->get('Content-Type'))->toBe('application/pdf');
 });

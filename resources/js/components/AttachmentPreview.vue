@@ -2,14 +2,16 @@
 import { computed } from 'vue'
 import ModalDialog from './ModalDialog.vue'
 import { useMailboxTranslations } from '../translations'
-import type { MailboxAttachment } from '../types'
+import type { MailboxAttachment, MailboxAttachmentAction } from '../types'
 import { ui } from '../ui'
 
 const props = defineProps<{
+    actions: MailboxAttachmentAction[]
     attachment: MailboxAttachment | null
 }>()
 
 const emit = defineEmits<{
+    action: [action: MailboxAttachmentAction, attachment: MailboxAttachment]
     close: []
 }>()
 
@@ -36,6 +38,15 @@ const isPdf = computed((): boolean => (props.attachment?.content_type ?? '').toL
         </template>
 
         <template #footer>
+            <template v-if="attachment?.actions_url">
+                <button
+                    v-for="action in actions"
+                    :key="action.key"
+                    type="button"
+                    :class="ui.button"
+                    @click="emit('action', action, attachment)"
+                >{{ action.label }}</button>
+            </template>
             <a v-if="attachment" :href="attachment.url" :class="ui.primaryButton" data-autofocus>{{ t('download') }}</a>
             <button type="button" :class="ui.button" @click="emit('close')">{{ t('close') }}</button>
         </template>

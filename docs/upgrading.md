@@ -3,12 +3,15 @@
 Run `composer update j87nl/laravel-vue-mailbox` and read the section for every version you skip. The
 [changelog](https://github.com/J87NL/laravel-vue-mailbox/blob/main/CHANGELOG.md) lists every change.
 
-## From 0.19 to 0.20: attachment preview
+## From 0.19 to 0.20: attachment preview and actions
 
 - Images and PDFs open in a preview dialog on the message view (new route `mailbox.attachments.preview`). Each
-  attachment has the new keys `index` and `preview_url`. See [Preview](pages/messages.md#preview).
+  attachment has the new keys `index`, `preview_url` and `actions_url`. See [Preview](pages/messages.md#preview).
+- New optional config key `attachment_actions` (default `[]`) and route `mailbox.attachments.actions`, for actions of
+  the app on an attachment, such as saving it to a document library. See [Attachment actions](attachment-actions.md).
+  Without actions configured nothing else changes.
 - An app with a copied `Show.vue` keeps downloading every attachment. Copy the page again, or add
-  `AttachmentPreview` as the default page does.
+  `AttachmentPreview` and `AttachmentActionDialog` as the default page does.
 - Rebuild the frontend (`npm run build`). Nothing to publish or migrate.
 
 ## From 0.18 to 0.19: deleting folders

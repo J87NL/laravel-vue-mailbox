@@ -63,7 +63,7 @@ class MessageController extends Controller
 
         return Inertia::render(config('vue-mailbox.pages.show'), [
             ...$this->body($message, $request->boolean('images')),
-            ...$this->attachments->for($mailbox, $message),
+            ...$this->attachments->for($request->user(), $mailbox, $message),
             'actionsUrl' => $canWork ? route($routes.'messages.actions', [$mailbox, ...$listQuery]) : null,
             'backUrl' => route($routes.'folders.show', [$mailbox, $message->folder, ...$listQuery]),
             'composeUrl' => $canWork ? route($routes.'compose.create', [$mailbox, ...$listQuery]) : null,

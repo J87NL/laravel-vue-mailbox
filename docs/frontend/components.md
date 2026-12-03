@@ -9,6 +9,7 @@ Everything below is imported through the `@mailbox` alias, which points to
 | `@mailbox/components/MessageFrame.vue` | The sandboxed message iframe |
 | `@mailbox/components/ModalDialog.vue` | The package's modal dialog, see [ModalDialog](#modaldialog) |
 | `@mailbox/components/AttachmentPreview.vue` | The attachment preview dialog of the message view |
+| `@mailbox/components/AttachmentActionDialog.vue` | The target dialog of an [attachment action](../attachment-actions.md) |
 | `@mailbox/components/MessageActions.vue` | Reply, forward and message action buttons of the message view |
 | `@mailbox/components/NotificationToggle.vue` | The button that turns browser notifications on and off, for one mailbox with `mailbox-id` or for all without it, see [Browser notifications](../notifications.md) |
 | `@mailbox/notifications` | `useMailboxNotifications()`, `MAILBOX_NOTIFICATIONS`, `MAILBOX_NOTIFICATIONS_STORAGE_KEY` |
@@ -18,7 +19,7 @@ Everything below is imported through the `@mailbox` alias, which points to
 | `@mailbox/hotkeys` | `useMessageHotkeys()` and the type `MessageHotkeysOptions`, see [Message hotkeys](#message-hotkeys) |
 | `@mailbox/padding` | `useMailboxPagePadding()`, `MAILBOX_PAGE_PADDING` |
 | `@mailbox/translations` | `useMailboxTranslations()`, `MAILBOX_TRANSLATIONS` |
-| `@mailbox/types` | `MailboxFolder`, `MailboxSummary`, `MailAddress`, `MailboxAttachment`, `AuditEntry` |
+| `@mailbox/types` | `MailboxFolder`, `MailboxSummary`, `MailAddress`, `MailboxAttachment`, `MailboxAttachmentAction`, `MailboxAttachmentActionTarget`, `AuditEntry` |
 | `@mailbox/ui` | `ui`, the Tailwind class strings of the default pages, and `configureMailboxUi()` to replace them |
 
 ## FolderList
@@ -40,7 +41,7 @@ A centered modal dialog teleported to `body`, styled with `ui.panel` and `ui.but
 `configureMailboxUi()`. It sets `role="dialog"`, `aria-modal` and `aria-labelledby` on the title, makes the rest of
 the page `inert`, locks the page scroll, focuses the first element with `data-autofocus` (or the dialog itself), closes
 on Esc, the close button and a click on the backdrop, and returns focus to the element that had it. Dialogs can be
-stacked.
+stacked: the attachment action dialog opens on top of the preview, and Esc closes only the top one.
 
 | Prop | Type | Description |
 |---|---|---|
@@ -149,7 +150,8 @@ import type { AuditEntry, ConversationEntry, MailAddress, MailboxAttachment, Mai
 | `MailboxFolder` | `id`, `label`, `name`, `path`, `role`, `depth`, `syncs`, `unseen`, `url` |
 | `MailboxSummary` | `id`, `name`, `email`, optional `url`, `synced_at`, `unseen` and `active_path` |
 | `MailAddress` | `email`, `name` |
-| `MailboxAttachment` | `filename` (nullable), `content_type`, `content_id` (nullable), `inline`, `index`, `url`, `preview_url` (nullable) |
+| `MailboxAttachment` | `filename` (nullable), `content_type`, `content_id` (nullable), `inline`, `index`, `url`, `preview_url` (nullable), `actions_url` (nullable) |
+| `MailboxAttachmentAction` | `key`, `label`, `target_label`, `targets` (`MailboxAttachmentActionTarget[]`: `value`, `label`) |
 | `AuditEntry` | `action`, and the nullable `at`, `target`, `user` |
 | `ConversationEntry` | `id`, `current`, `folder`, `from`, `url`, and the nullable `subject`, `sent_at` |
 | `SpamBadge` | `status` (`'suggested' \| 'moved'`), `label`, `detail` |

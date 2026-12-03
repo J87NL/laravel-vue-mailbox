@@ -69,6 +69,10 @@ function endpoint(string $name, Mailbox $mailbox): array
             'get',
             route('mailbox.attachments.preview', [$mailbox, $message, 0]),
         ],
+        'attachments.actions' => [
+            'post',
+            route('mailbox.attachments.actions', [$mailbox, $message, 0]),
+        ],
         'folders.destroy' => [
             'delete',
             route('mailbox.folders.destroy', [$mailbox, $folder]),
@@ -216,6 +220,7 @@ function routeMatrix(): array
         'messages.show' => 'read',
         'attachments.download' => 'read',
         'attachments.preview' => 'read',
+        'attachments.actions' => 'read',
         'folders.destroy' => 'manage',
         'folders.store' => 'write',
         'messages.actions' => 'write',

@@ -26,6 +26,8 @@ class VueMailboxServiceProvider extends PackageServiceProvider
 
     public const NOTIFICATIONS_LIMITER = 'vue-mailbox-notifications';
 
+    public const ATTACHMENT_ACTIONS_LIMITER = 'vue-mailbox-attachment-actions';
+
     public function configurePackage(Package $package): void
     {
         $package
@@ -61,6 +63,9 @@ class VueMailboxServiceProvider extends PackageServiceProvider
 
         RateLimiter::for(self::NOTIFICATIONS_LIMITER, fn (Request $request): Limit => Limit::perMinute(60)
             ->by(sprintf('%s|%s', self::NOTIFICATIONS_LIMITER, $request->user()?->getAuthIdentifier() ?? $request->ip())));
+
+        RateLimiter::for(self::ATTACHMENT_ACTIONS_LIMITER, fn (Request $request): Limit => Limit::perMinute(30)
+            ->by(sprintf('%s|%s', self::ATTACHMENT_ACTIONS_LIMITER, $request->user()?->getAuthIdentifier() ?? $request->ip())));
 
         $this->app->booted(function (): void {
             self::defineAbilities();

@@ -96,7 +96,7 @@ The default pages read their texts from the Inertia prop `vue_mailbox_translatio
 | Page (`vue-mailbox.pages.*`) | Props |
 |---|---|
 | `mailbox/Index` | `composeUrl`, `contactsUrl`, `folder` (`id`, `label`, `name`, `role`, `syncs`) or null, `folderDestroyUrl`, `folderForm`, `folders`, `mailbox`, `mailboxes`, `olderMessagesUrl`, `refreshUrl`, `settingsUrl`, `syncNotice`, `syncing`, `table` |
-| `mailbox/Show` | `actionsUrl`, `attachments`, `backUrl`, `composeUrl`, `contactUrl`, `conversation`, `folders`, `hasRemoteImages`, `history`, `html`, `imageOrigin`, `mailbox`, `message`, `remoteImages`, `spam`, `spamSuggested` |
+| `mailbox/Show` | `actionsUrl`, `attachmentActions`, `attachments`, `backUrl`, `composeUrl`, `contactUrl`, `conversation`, `folders`, `hasRemoteImages`, `history`, `html`, `imageOrigin`, `mailbox`, `message`, `remoteImages`, `spam`, `spamSuggested` |
 | `mailbox/Compose` | `backUrl`, `folders`, `form`, `mailbox`, `mode` |
 | `mailbox/Contacts/Index` | `backUrl`, `createUrl`, `folders`, `mailbox`, `table` |
 | `mailbox/Contacts/Edit` | `backUrl`, `destroyUrl`, `form`, `mailbox`, `title` |
@@ -115,7 +115,7 @@ Folders the core does not sync (by default Gmail's Important and Starred; All Ma
 
 Browser notifications: the folder page and the message view have a "Meldingen aanzetten voor deze mailbox" toggle, so notifications are switched per mailbox (stored per browser). Once the user turns it on (the browser asks for permission then, never on load), the open tab polls `mailbox.notifications` every `poll_seconds` and shows a notification per new unread inbox message of the mailboxes that have notifications on and the user may read (one "N nieuwe berichten" notification above three). Clicking it opens the message. No service worker: it only works while a tab of the app is open. See `docs/notifications.md`.
 
-Attachments: images (GIF, JPEG, PNG, WebP, SVG) and PDFs open in a preview dialog with Download and Close (`mailbox.attachments.preview`, inline with `nosniff`, other types `404`); other types download.
+Attachments: images (GIF, JPEG, PNG, WebP, SVG) and PDFs open in a preview dialog with Download and Close (`mailbox.attachments.preview`, inline with `nosniff`, other types `404`); other types download. An app can add its own actions per attachment, such as saving a copy to a document library, by listing classes that implement `J87NL\VueMailbox\Contracts\AttachmentAction` in `vue-mailbox.attachment_actions` (default none); see `docs/attachment-actions.md`.
 
 The message view fills the viewport and has a Full screen button that opens the message, with its actions, in a package-owned dialog (Esc or Close closes it). It needs no dialog component of the host; the host's `confirm` dialog must sit above `z-40`.
 

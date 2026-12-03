@@ -54,6 +54,10 @@ class AttachmentController extends Controller
             $response->headers->set('Content-Security-Policy', AttachmentMedia::SVG_POLICY);
         }
 
+        if ($type === AttachmentMedia::PDF) {
+            $response->headers->set('Content-Security-Policy', AttachmentMedia::PDF_POLICY);
+        }
+
         return $response;
     }
 

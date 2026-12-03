@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, Link, router, usePage } from '@inertiajs/vue3'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import AttachmentActionDialog from '@mailbox/components/AttachmentActionDialog.vue'
 import AttachmentPreview from '@mailbox/components/AttachmentPreview.vue'
 import FolderList from '@mailbox/components/FolderList.vue'
 import MessageActions from '@mailbox/components/MessageActions.vue'
@@ -10,12 +11,13 @@ import OverflowMenu from '@mailbox/components/OverflowMenu.vue'
 import { useMessageHotkeys } from '@mailbox/hotkeys'
 import { useMailboxMenu, type MailboxMenuItem } from '@mailbox/menu'
 import { useMailboxNotifications } from '@mailbox/notifications'
-import type { AuditEntry, ConversationEntry, MailAddress, MailboxAttachment, MailboxFolder, MailboxSummary, SpamBadge } from '@mailbox/types'
+import type { AuditEntry, ConversationEntry, MailAddress, MailboxAttachment, MailboxAttachmentAction, MailboxFolder, MailboxSummary, SpamBadge } from '@mailbox/types'
 import { useMailboxTranslations } from '@mailbox/translations'
 import { ui } from '@mailbox/ui'
 
 const props = defineProps<{
     actionsUrl: string | null
+    attachmentActions?: MailboxAttachmentAction[]
     attachments: MailboxAttachment[]
     backUrl: string
     composeUrl: string | null
@@ -161,6 +163,7 @@ onBeforeUnmount(() => {
 })
 
 const previewed = ref<MailboxAttachment | null>(null)
+const acting = ref<{ action: MailboxAttachmentAction, attachment: MailboxAttachment } | null>(null)
 
 function preview(event: MouseEvent, attachment: MailboxAttachment): void {
     if (!attachment.preview_url || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
@@ -169,6 +172,10 @@ function preview(event: MouseEvent, attachment: MailboxAttachment): void {
 
     event.preventDefault()
     previewed.value = attachment
+}
+
+function runAction(action: MailboxAttachmentAction, attachment: MailboxAttachment): void {
+    acting.value = { action, attachment }
 }
 
 const moveTarget = ref<number | ''>('')
@@ -330,10 +337,22 @@ function addresses(list: MailAddress[] | null): string {
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 md:hidden" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" /></svg>
                             <span class="max-md:min-w-0 max-md:truncate">{{ attachment.filename ?? t('attachment') }}</span>
                         </a>
+                        <template v-if="attachment.actions_url">
+                            <button
+                                v-for="action in attachmentActions ?? []"
+                                :key="action.key"
+                                type="button"
+                                :class="[ui.button, 'shrink-0 max-md:min-h-10 max-md:rounded-full']"
+                                :aria-label="`${action.label}: ${attachment.filename ?? t('attachment')}`"
+                                data-mailbox-attachment-action-button
+                                @click="runAction(action, attachment)"
+                            >{{ action.label }}</button>
+                        </template>
                     </li>
                 </ul>
 
-                <AttachmentPreview :attachment="previewed" @close="previewed = null" />
+                <AttachmentPreview :actions="attachmentActions ?? []" :attachment="previewed" @action="runAction" @close="previewed = null" />
+                <AttachmentActionDialog :action="acting?.action ?? null" :attachment="acting?.attachment ?? null" @close="acting = null" />
 
                 <div v-if="$slots.actions && mobile" :class="[ui.toolbar, 'mt-4 md:hidden']" data-mailbox-mobile-host-actions>
                     <slot name="actions" />

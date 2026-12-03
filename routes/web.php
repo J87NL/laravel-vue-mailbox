@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
+use J87NL\VueMailbox\Http\Controllers\AttachmentActionController;
 use J87NL\VueMailbox\Http\Controllers\AttachmentController;
 use J87NL\VueMailbox\Http\Controllers\ComposeController;
 use J87NL\VueMailbox\Http\Controllers\ContactController;
@@ -100,6 +101,10 @@ Route::prefix(config('vue-mailbox.routes.prefix'))
                     Route::get('messages/{message}/attachments/{index}/preview', [AttachmentController::class, 'preview'])
                         ->whereNumber('index')
                         ->name('attachments.preview');
+                    Route::post('messages/{message}/attachments/{index}/actions', AttachmentActionController::class)
+                        ->whereNumber('index')
+                        ->middleware(sprintf('throttle:%s', VueMailboxServiceProvider::ATTACHMENT_ACTIONS_LIMITER))
+                        ->name('attachments.actions');
 
                     Route::middleware('can:workInMailbox,mailbox')->group(function (): void {
                         Route::post('folders', [FolderController::class, 'store'])->name('folders.store');
