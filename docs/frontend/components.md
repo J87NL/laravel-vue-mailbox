@@ -7,6 +7,8 @@ Everything below is imported through the `@mailbox` alias, which points to
 |---|---|
 | `@mailbox/components/FolderList.vue` | The folder navigation |
 | `@mailbox/components/MessageFrame.vue` | The sandboxed message iframe |
+| `@mailbox/components/ModalDialog.vue` | The package's modal dialog, see [ModalDialog](#modaldialog) |
+| `@mailbox/components/AttachmentPreview.vue` | The attachment preview dialog of the message view |
 | `@mailbox/components/MessageActions.vue` | Reply, forward and message action buttons of the message view |
 | `@mailbox/components/NotificationToggle.vue` | The button that turns browser notifications on and off, for one mailbox with `mailbox-id` or for all without it, see [Browser notifications](../notifications.md) |
 | `@mailbox/notifications` | `useMailboxNotifications()`, `MAILBOX_NOTIFICATIONS`, `MAILBOX_NOTIFICATIONS_STORAGE_KEY` |
@@ -30,6 +32,31 @@ Renders `folders` as a list of Inertia links, indented by `depth`, with the unre
 
 ```vue
 <FolderList :folders="folders" :active-id="folder?.id" />
+```
+
+## ModalDialog
+
+A centered modal dialog teleported to `body`, styled with `ui.panel` and `ui.button`, so it follows
+`configureMailboxUi()`. It sets `role="dialog"`, `aria-modal` and `aria-labelledby` on the title, makes the rest of
+the page `inert`, locks the page scroll, focuses the first element with `data-autofocus` (or the dialog itself), closes
+on Esc, the close button and a click on the backdrop, and returns focus to the element that had it. Dialogs can be
+stacked.
+
+| Prop | Type | Description |
+|---|---|---|
+| `open` | `boolean` | Whether the dialog shows |
+| `title` | `string` | The heading |
+| `size` | `'small' \| 'large'` (optional) | `small` (default) is a narrow form dialog, `large` fills most of the screen |
+
+It emits `close`; the parent sets `open` to `false`. The default slot is the body, the `footer` slot holds the buttons.
+
+```vue
+<ModalDialog :open="open" :title="t('details')" @close="open = false">
+    <p>...</p>
+    <template #footer>
+        <button type="button" :class="ui.button" @click="open = false">{{ t('close') }}</button>
+    </template>
+</ModalDialog>
 ```
 
 ## MessageFrame
@@ -122,7 +149,7 @@ import type { AuditEntry, ConversationEntry, MailAddress, MailboxAttachment, Mai
 | `MailboxFolder` | `id`, `label`, `name`, `path`, `role`, `depth`, `syncs`, `unseen`, `url` |
 | `MailboxSummary` | `id`, `name`, `email`, optional `url`, `synced_at`, `unseen` and `active_path` |
 | `MailAddress` | `email`, `name` |
-| `MailboxAttachment` | `filename` (nullable), `content_type`, `content_id` (nullable), `inline`, `url` |
+| `MailboxAttachment` | `filename` (nullable), `content_type`, `content_id` (nullable), `inline`, `index`, `url`, `preview_url` (nullable) |
 | `AuditEntry` | `action`, and the nullable `at`, `target`, `user` |
 | `ConversationEntry` | `id`, `current`, `folder`, `from`, `url`, and the nullable `subject`, `sent_at` |
 | `SpamBadge` | `status` (`'suggested' \| 'moved'`), `label`, `detail` |

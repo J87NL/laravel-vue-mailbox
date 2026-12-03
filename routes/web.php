@@ -97,6 +97,9 @@ Route::prefix(config('vue-mailbox.routes.prefix'))
                     Route::get('messages/{message}/attachments/{index}', [AttachmentController::class, 'download'])
                         ->whereNumber('index')
                         ->name('attachments.download');
+                    Route::get('messages/{message}/attachments/{index}/preview', [AttachmentController::class, 'preview'])
+                        ->whereNumber('index')
+                        ->name('attachments.preview');
 
                     Route::middleware('can:workInMailbox,mailbox')->group(function (): void {
                         Route::post('folders', [FolderController::class, 'store'])->name('folders.store');

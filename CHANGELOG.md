@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.20.0 - 2026-12-03
+- Attachment preview: images (GIF, JPEG, PNG, WebP, SVG) and PDFs open in a dialog on the message view instead of downloading, with the filename, the image or the browser's PDF viewer, Download and Close (Esc, the backdrop and Close close it, focus returns to the attachment). Other types keep downloading, and a click with a modifier key or the middle button still downloads. New route `mailbox.attachments.preview` (`accessMailbox`, like the download): only those six media types, judged on the part on the server, are served inline with their own `Content-Type`, `nosniff` and a private cache; every other type answers `404`. SVG gets the locked-down `sandbox` policy of inline images, PDF no sandbox, so Chrome's viewer renders it. See `docs/pages/messages.md#preview`.
+- The attachments of the message view carry `index` and `preview_url`. New components `ModalDialog` and `AttachmentPreview`, and new translations `download` and `preview` (nl and en). See `docs/frontend/components.md#modaldialog`.
+- Rebuild the frontend (`npm run build`). See `docs/upgrading.md`.
+
 ## 0.19.1 - 2026-12-01
 - Address book page: "Nieuw contact" moved from the header into the sidebar, on top as a full-width button like "Nieuw bericht" on the folder page, and the sidebar shows the address book as the active item. On a phone the sidebar stays hidden and "Nieuw contact" stays in the header. See `docs/pages/contacts.md#list`.
 - Rebuild the frontend (`npm run build`).

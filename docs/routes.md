@@ -49,6 +49,7 @@ mailbox, so a message of another mailbox answers `404`.
 | POST | `{mailbox}/folders/{folder}/older` | `mailbox.folders.older` | `accessMailbox`, `throttle:vue-mailbox-refresh` |
 | GET | `{mailbox}/messages/{message}` | `mailbox.messages.show` | `accessMailbox` |
 | GET | `{mailbox}/messages/{message}/attachments/{index}` | `mailbox.attachments.download` | `accessMailbox` |
+| GET | `{mailbox}/messages/{message}/attachments/{index}/preview` | `mailbox.attachments.preview` | `accessMailbox` |
 | GET | `{mailbox}/contacts` | `mailbox.contacts.index` | `accessMailbox` |
 | POST | `{mailbox}/folders` | `mailbox.folders.store` | `workInMailbox` |
 | DELETE | `{mailbox}/folders/{folder}` | `mailbox.folders.destroy` | `manageMailbox` |
@@ -66,7 +67,7 @@ mailbox, so a message of another mailbox answers `404`.
 
 `mailbox.messages.show` fetches the body on first open and marks the message read for a user with `workInMailbox`. The
 row and the unread count change right away; the `\Seen` flag is set on the server after the response (core
-`MarkMessages::readInBackground()`), so opening does not wait for IMAP. The attachment download and the inline route
+`MarkMessages::readInBackground()`), so opening does not wait for IMAP. The attachment download, the preview and the inline route
 read the raw message the core cached on that first fetch (core `cache.raw_hours`), after the same checks as always.
 
 `mailbox.notifications` returns, as JSON, the new unread inbox messages since the `after` cursor, only from the mailboxes the user passes `accessMailbox` for (narrowed to the optional `mailboxes[]` ids), limited to 60 requests per minute per user (`VueMailboxServiceProvider::NOTIFICATIONS_LIMITER`). See [Browser notifications](notifications.md).

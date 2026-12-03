@@ -20,6 +20,7 @@ use J87NL\VueMailbox\Support\ConversationMessages;
 use J87NL\VueMailbox\Support\FolderListQuery;
 use J87NL\VueMailbox\Support\FolderTree;
 use J87NL\VueMailbox\Support\InlineUrls;
+use J87NL\VueMailbox\Support\MessageAttachments;
 use J87NL\VueMailbox\Support\MessageBodyLoader;
 use J87NL\VueMailbox\Support\MessageNeighbours;
 use J87NL\VueMailbox\Support\SpamBadge;
@@ -34,6 +35,7 @@ class MessageController extends Controller
         private readonly InlineUrls $inlineUrls,
         private readonly ConversationMessages $conversationMessages,
         private readonly MessageNeighbours $neighbours,
+        private readonly MessageAttachments $attachments,
     ) {}
 
     public function show(
@@ -61,8 +63,8 @@ class MessageController extends Controller
 
         return Inertia::render(config('vue-mailbox.pages.show'), [
             ...$this->body($message, $request->boolean('images')),
+            ...$this->attachments->for($mailbox, $message),
             'actionsUrl' => $canWork ? route($routes.'messages.actions', [$mailbox, ...$listQuery]) : null,
-            'attachments' => $this->attachments($mailbox, $message),
             'backUrl' => route($routes.'folders.show', [$mailbox, $message->folder, ...$listQuery]),
             'composeUrl' => $canWork ? route($routes.'compose.create', [$mailbox, ...$listQuery]) : null,
             'confirmDelete' => $mailbox->confirm_delete,
@@ -124,21 +126,6 @@ class MessageController extends Controller
             ),
             'remoteImages' => $remoteImages,
         ];
-    }
-
-    /**
-     * @return array<int, array<string, mixed>>
-     */
-    private function attachments(Mailbox $mailbox, MailboxMessage $message): array
-    {
-        return collect($message->attachments ?? [])
-            ->map(fn (array $attachment, int $index): array => [
-                ...$attachment,
-                'url' => route(config('vue-mailbox.routes.name').'attachments.download', [$mailbox, $message, $index]),
-            ])
-            ->reject(fn (array $attachment): bool => $attachment['inline'] && ! is_null($attachment['content_id']))
-            ->values()
-            ->all();
     }
 
     /**

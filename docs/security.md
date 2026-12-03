@@ -41,6 +41,9 @@ One route works differently:
 
 - Attachments download as `application/octet-stream` with `X-Content-Type-Options: nosniff`, and path
   separators and control characters in the filename are replaced by `-`.
+- The preview serves only five image types and PDF inline, with their own `Content-Type` and `nosniff`; every other
+  type answers `404`. SVG gets the same locked-down policy with `sandbox` as an inline image. See
+  [Preview](pages/messages.md#preview).
 - Inline parts are only served for five image types. SVG images get a locked-down policy with `sandbox`. See
   [Inline images](inline-images.md).
 - Sent mail never carries a signed inline URL: quoted images are sent as embedded parts and pasted signed URLs are

@@ -36,7 +36,9 @@ export interface MailboxAttachment {
     content_type: string
     content_id: string | null
     inline: boolean
+    index?: number
     url: string
+    preview_url?: string | null
 }
 
 export interface AuditEntry {
