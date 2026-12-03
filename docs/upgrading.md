@@ -3,6 +3,15 @@
 Run `composer update j87nl/laravel-vue-mailbox` and read the section for every version you skip. The
 [changelog](https://github.com/J87NL/laravel-vue-mailbox/blob/main/CHANGELOG.md) lists every change.
 
+## From 0.20 to 0.21: attachment split buttons
+
+- Each attachment is one split button with a file-type icon, and the attachment actions are icon-only segments
+  attached to it. See [Attachments](pages/messages.md#attachments).
+- Attachment actions may add an optional `icon()` method returning a Lucide icon name; without it they get
+  `folder-input`. The `attachmentActions` prop has the new key `icon`. See [Icon](attachment-actions.md#icon).
+- An app with a copied `Show.vue` keeps the separate buttons. Copy the page again, or render `AttachmentButton`.
+- Rebuild the frontend (`npm run build`). Nothing to publish or migrate.
+
 ## From 0.19 to 0.20: attachment preview and actions
 
 - Images and PDFs open in a preview dialog on the message view (new route `mailbox.attachments.preview`). Each

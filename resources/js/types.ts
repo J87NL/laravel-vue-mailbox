@@ -48,6 +48,7 @@ export interface MailboxAttachmentActionTarget {
 }
 
 export interface MailboxAttachmentAction {
+    icon: string
     key: string
     label: string
     target_label: string

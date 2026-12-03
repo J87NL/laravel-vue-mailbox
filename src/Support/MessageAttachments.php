@@ -11,12 +11,14 @@ use J87NL\VueMailbox\Contracts\AttachmentAction;
 
 class MessageAttachments
 {
+    public const DEFAULT_ICON = 'folder-input';
+
     public function __construct(
         private readonly AttachmentActions $actions,
     ) {}
 
     /**
-     * @return array{attachmentActions: list<array{key: string, label: string, target_label: string, targets: list<array{value: string, label: string}>}>, attachments: list<array<string, mixed>>}
+     * @return array{attachmentActions: list<array{icon: string, key: string, label: string, target_label: string, targets: list<array{value: string, label: string}>}>, attachments: list<array<string, mixed>>}
      */
     public function for(?Authenticatable $user, Mailbox $mailbox, MailboxMessage $message): array
     {
@@ -24,6 +26,7 @@ class MessageAttachments
 
         return [
             'attachmentActions' => array_values(array_map(fn (AttachmentAction $action): array => [
+                'icon' => $this->icon($action),
                 'key' => $action->key(),
                 'label' => $action->label(),
                 'target_label' => $action->targetLabel(),
@@ -31,6 +34,17 @@ class MessageAttachments
             ], $actions)),
             'attachments' => $this->attachments($mailbox, $message, $actions !== []),
         ];
+    }
+
+    private function icon(AttachmentAction $action): string
+    {
+        if (! method_exists($action, 'icon')) {
+            return self::DEFAULT_ICON;
+        }
+
+        $icon = $action->icon();
+
+        return is_string($icon) && $icon !== '' ? $icon : self::DEFAULT_ICON;
     }
 
     private function hasVisibleAttachments(MailboxMessage $message): bool

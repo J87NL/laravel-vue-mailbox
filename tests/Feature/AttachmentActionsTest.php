@@ -7,6 +7,7 @@ use Inertia\Testing\AssertableInertia;
 use J87NL\Mailbox\Enums\AccessLevel;
 use J87NL\Mailbox\Models\Mailbox;
 use J87NL\Mailbox\Models\MailboxMessage;
+use J87NL\VueMailbox\Tests\Support\IconAttachmentAction;
 use J87NL\VueMailbox\Tests\Support\RecordingAttachmentAction;
 use Symfony\Component\Mime\Email;
 
@@ -67,6 +68,7 @@ it('offers a configured action with its targets to an authorized user', function
         ->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page
             ->where('attachmentActions', [
                 [
+                    'icon' => 'folder-input',
                     'key' => 'archive',
                     'label' => 'Save to archive',
                     'target_label' => 'Shelf',
@@ -83,6 +85,18 @@ it('offers a configured action with its targets to an authorized user', function
                 ],
             ])
             ->where('attachments.0.actions_url', route('mailbox.attachments.actions', [$mailbox, $message, 0])));
+});
+
+it('passes the icon of an action that names one', function (): void {
+    config()->set('vue-mailbox.attachment_actions', [IconAttachmentAction::class]);
+    $mailbox = mailbox();
+    $message = invoiceMessage($mailbox);
+
+    $this->actingAs(member($mailbox, AccessLevel::Read))
+        ->get(route('mailbox.messages.show', [$mailbox, $message]))
+        ->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page
+            ->where('attachmentActions.0.key', 'archive')
+            ->where('attachmentActions.0.icon', 'save'));
 });
 
 it('hides and refuses the action for a user the action does not authorize', function (): void {

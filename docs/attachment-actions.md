@@ -30,6 +30,7 @@ when the message view or the action route resolves the list.
 | `authorize(Authenticatable $user, Mailbox $mailbox, MailboxMessage $message)` | `bool` | Whether this user may run the action on this message. Checked for the message view and again on every run |
 | `targets(Authenticatable $user, Mailbox $mailbox)` | `list<array{value: string, label: string}>` | The choices of the target select, in order. The first is preselected |
 | `handle(AttachmentFile $file, string $target)` | `string` | Runs the action and returns the success message. Throw `J87NL\VueMailbox\Exceptions\AttachmentActionFailed` with a message for the user when it cannot be done |
+| `icon()` (optional) | `string` | Lucide icon name of the action's button, see [Icon](#icon) |
 
 `J87NL\VueMailbox\Support\AttachmentFile` is a read-only value object with:
 
@@ -99,11 +100,30 @@ class SaveAttachmentToArchive implements AttachmentAction
 }
 ```
 
+## Icon
+
+An action shows as an icon-only segment attached to the attachment's button. Name its icon with an optional `icon()`
+method that returns a Lucide icon name. The method is not part of the interface, so an action without it keeps
+working and gets `folder-input`.
+
+```php
+public function icon(): string
+{
+    return 'folder-plus';
+}
+```
+
+The package ships a small set of icons, so the frontend does not pull in the whole icon library: `folder-input`,
+`folder-plus`, `folder`, `save`, `archive`, `download`, `file-down`, `file-input`, `upload`, `inbox`, `paperclip` and
+`share`. Another name, or an empty string, shows `folder-input` (`MAILBOX_DEFAULT_ACTION_ICON` from `@mailbox/icons`).
+
 ## In the message view
 
 The message view gets the prop `attachmentActions`: the actions whose `authorize()` passes for the user, each with
-`key`, `label`, `target_label` and `targets`. Each attachment gets an `actions_url` (`mailbox.attachments.actions`),
-`null` when no action is allowed. The default page shows a button per action next to each attachment and in the
+`icon`, `key`, `label`, `target_label` and `targets`. Each attachment gets an `actions_url`
+(`mailbox.attachments.actions`), `null` when no action is allowed. The default page joins an icon-only segment per
+action to the right of each attachment's button, with the label as tooltip (`title`) and in its `aria-label` (see
+[Attachments](pages/messages.md#attachments)), shows a text button per action in the
 [preview](pages/messages.md#preview), and hides them when the list is empty. The button opens a dialog with the target
 select; submitting it posts `action` and `target` to the `actions_url`.
 

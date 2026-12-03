@@ -10,9 +10,12 @@ Everything below is imported through the `@mailbox` alias, which points to
 | `@mailbox/components/ModalDialog.vue` | The package's modal dialog, see [ModalDialog](#modaldialog) |
 | `@mailbox/components/AttachmentPreview.vue` | The attachment preview dialog of the message view |
 | `@mailbox/components/AttachmentActionDialog.vue` | The target dialog of an [attachment action](../attachment-actions.md) |
+| `@mailbox/components/AttachmentButton.vue` | The split button of one attachment, see [AttachmentButton](#attachmentbutton) |
+| `@mailbox/components/MailboxIcon.vue` | An icon of `@mailbox/icons` by name (`name`, optional `size` in px, default 16) |
 | `@mailbox/components/MessageActions.vue` | Reply, forward and message action buttons of the message view |
 | `@mailbox/components/NotificationToggle.vue` | The button that turns browser notifications on and off, for one mailbox with `mailbox-id` or for all without it, see [Browser notifications](../notifications.md) |
 | `@mailbox/notifications` | `useMailboxNotifications()`, `MAILBOX_NOTIFICATIONS`, `MAILBOX_NOTIFICATIONS_STORAGE_KEY` |
+| `@mailbox/icons` | `mailboxIcons` (the bundled Lucide icons by name), `attachmentIcon(contentType, filename)`, `actionIcon(name)` and `MAILBOX_DEFAULT_ACTION_ICON` |
 | `@mailbox/archiveNext` | `useOpenNextAfterArchive()` (`{ openNext, setOpenNext }`) and `MAILBOX_OPEN_NEXT_STORAGE_KEY`, the "Daarna volgende openen" preference of this browser, see [Open the next message after archiving](../pages/messages.md#open-the-next-message-after-archiving) |
 | `@mailbox/choice` | `useMailboxChoice()`, `MAILBOX_CHOICE` and the types `MailboxChoice`, `MailboxChoiceOptions`, `MailboxChoiceOption` |
 | `@mailbox/confirm` | `useMailboxConfirm()`, `MAILBOX_CONFIRM` |
@@ -33,6 +36,25 @@ Renders `folders` as a list of Inertia links, indented by `depth`, with the unre
 
 ```vue
 <FolderList :folders="folders" :active-id="folder?.id" />
+```
+
+## AttachmentButton
+
+One attachment as a joined split button: a link with the file-type icon and the filename, and an icon-only button per
+action when the attachment has an `actions_url`. Styled with `ui.button`, so it follows `configureMailboxUi()`.
+
+| Prop | Type | Description |
+|---|---|---|
+| `attachment` | `MailboxAttachment` | The attachment |
+| `actions` | `MailboxAttachmentAction[]` | The `attachmentActions` prop of the message view |
+
+| Event | Payload | Description |
+|---|---|---|
+| `open` | `(event: MouseEvent, attachment)` | A click on the filename. Call `event.preventDefault()` to show a preview instead of the download |
+| `action` | `(action, attachment)` | A click on an action segment |
+
+```vue
+<AttachmentButton :actions="attachmentActions ?? []" :attachment="attachment" @action="runAction" @open="preview" />
 ```
 
 ## ModalDialog

@@ -125,7 +125,8 @@ Below `md` the message view is a full-screen page:
 - a top bar with a back arrow (to `backUrl`), the mailbox name and a "⋯" menu with Vorige, Volgende, the in-tab
   notifications toggle and the items of the [mailbox menu](../frontend/components.md#mailbox-menu);
 - the subject in full, and under it the sender and date; "Details" opens the full From, To, Cc and Date;
-- attachments as tappable chips that open or download the file, and a "Verplaatsen naar…" select for writers;
+- attachments as pill-shaped split buttons at least 44 px tall that open or download the file, with the attachment
+  actions as icon segments, and a "Verplaatsen naar…" select for writers;
 - a sticky bottom bar above the home indicator with Beantwoorden, Doorsturen, Archiveren and Verwijderen and a "⋯"
   menu with Allen beantwoorden, Markeer als spam or Geen spam, Markeer als ongelezen, Markeren, and Toevoegen aan
   adresboek (`MessageActions` with `variant="bar"`). Delete asks for confirmation or a choice exactly as on desktop.
@@ -169,6 +170,16 @@ itself through [Inline images](../inline-images.md).
 - `Content-Type: application/octet-stream`, `Content-Disposition: attachment` and `X-Content-Type-Options: nosniff`
 - path separators and control characters in the filename are replaced by `-`; an empty name becomes `attachment`
 - an unknown index, or a message that no longer exists on the server, answers `404`
+
+### Attachments
+
+Each attachment is one split button (`AttachmentButton`). The main segment shows an icon for the file type and the
+filename: an image, a PDF or text document, a spreadsheet, an archive, audio, video or a plain file, judged on the
+content type and, for a generic type such as `application/octet-stream`, on the extension. It opens the
+[preview](#preview) for images and PDFs and downloads other types. To its right, behind a thin divider and sharing the
+border, sits a narrow icon-only segment for each [attachment action](../attachment-actions.md) the user may run, with
+the action label as tooltip and in its `aria-label`. It opens the action's target dialog. Each segment has its own
+focus ring. On a phone both segments are at least 44 px tall and the group is rounded as a pill.
 
 ### Preview
 

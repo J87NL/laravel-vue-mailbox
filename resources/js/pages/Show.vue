@@ -2,6 +2,7 @@
 import { Head, Link, router, usePage } from '@inertiajs/vue3'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import AttachmentActionDialog from '@mailbox/components/AttachmentActionDialog.vue'
+import AttachmentButton from '@mailbox/components/AttachmentButton.vue'
 import AttachmentPreview from '@mailbox/components/AttachmentPreview.vue'
 import FolderList from '@mailbox/components/FolderList.vue'
 import MessageActions from '@mailbox/components/MessageActions.vue'
@@ -325,29 +326,8 @@ function addresses(list: MailAddress[] | null): string {
                 <MessageFrame :html="html" :image-origin="imageOrigin" :remote-images="remoteImages" />
 
                 <ul v-if="attachments.length" class="mt-4 flex flex-wrap gap-2" :aria-label="t('attachments')">
-                    <li v-for="attachment in attachments" :key="attachment.url" class="flex gap-1 max-md:max-w-full max-md:min-w-0">
-                        <a
-                            :href="attachment.url"
-                            :class="[ui.button, 'max-md:min-h-10 max-md:max-w-full max-md:min-w-0 max-md:rounded-full']"
-                            :title="attachment.preview_url ? t('preview') : t('download')"
-                            :aria-haspopup="attachment.preview_url ? 'dialog' : undefined"
-                            data-mailbox-attachment
-                            @click="preview($event, attachment)"
-                        >
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 md:hidden" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" /></svg>
-                            <span class="max-md:min-w-0 max-md:truncate">{{ attachment.filename ?? t('attachment') }}</span>
-                        </a>
-                        <template v-if="attachment.actions_url">
-                            <button
-                                v-for="action in attachmentActions ?? []"
-                                :key="action.key"
-                                type="button"
-                                :class="[ui.button, 'shrink-0 max-md:min-h-10 max-md:rounded-full']"
-                                :aria-label="`${action.label}: ${attachment.filename ?? t('attachment')}`"
-                                data-mailbox-attachment-action-button
-                                @click="runAction(action, attachment)"
-                            >{{ action.label }}</button>
-                        </template>
+                    <li v-for="attachment in attachments" :key="attachment.url" class="flex max-w-full min-w-0">
+                        <AttachmentButton :actions="attachmentActions ?? []" :attachment="attachment" @action="runAction" @open="preview" />
                     </li>
                 </ul>
 
