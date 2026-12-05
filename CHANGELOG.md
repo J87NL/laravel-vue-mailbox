@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.21.1 - 2026-12-05
+- Allow j87nl/laravel-mailbox 0.17, which can store a copy of the mail your app sends in the Sent folder. Nothing changes in this package.
+
 ## 0.21.0 - 2026-12-03
 - Attachments on the message view are one joined split button each: the main segment shows an icon for the file type (image, PDF or text, spreadsheet, archive, audio, video or a plain file, judged on the content type and else the extension) and the filename, and opens the preview or downloads as before (a click with a modifier key or the middle button still downloads). Directly attached to its right, behind a thin divider and sharing the border, is a narrow icon-only segment per allowed attachment action, with the action label as tooltip (`title`) and in its `aria-label`, which opens the target dialog. Each segment has its own focus ring, and on a phone the segments are at least 44 px tall and round off as a pill. The preview dialog keeps its own action buttons. New components `AttachmentButton` and `MailboxIcon`, and new helper `@mailbox/icons` (`mailboxIcons`, `attachmentIcon()`, `actionIcon()`, `MAILBOX_DEFAULT_ACTION_ICON`) with a small set of Lucide icons. See `docs/pages/messages.md#attachments`.
 - Attachment actions can name an icon: an optional `icon(): string` method on the action class returns a Lucide icon name (`folder-input`, `folder-plus`, `folder`, `save`, `archive`, `download`, `file-down`, `file-input`, `upload`, `inbox`, `paperclip` or `share`). It is not part of the `AttachmentAction` interface, so existing actions keep working and get `folder-input`; an unknown name shows `folder-input` too. The `attachmentActions` prop carries the new key `icon`. See `docs/attachment-actions.md#icon`.
