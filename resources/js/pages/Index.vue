@@ -216,11 +216,7 @@ const menuItems = computed((): MailboxMenuItem[] => {
 })
 
 function isUnread(row: Record<string, unknown>): boolean {
-    if (row.thread_unseen !== null && row.thread_unseen !== undefined) {
-        return Number(row.thread_unseen) > 0
-    }
-
-    return !row.is_seen
+    return !row.is_seen || Number(row.thread_unseen ?? 0) > 0
 }
 
 function shortDate(row: Record<string, unknown>): string {

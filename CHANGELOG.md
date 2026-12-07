@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.22.0 - 2026-12-07
+- In the conversation view an unseen message without a conversation key shows bold as unread. It showed as read before.
+
 ## 0.21.1 - 2026-12-05
 - Allow j87nl/laravel-mailbox 0.17, which can store a copy of the mail your app sends in the Sent folder. Nothing changes in this package.
 

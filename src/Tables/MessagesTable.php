@@ -320,11 +320,7 @@ final class MessagesTable extends MailboxTable
 
     private function isUnread(MailboxMessage $message): bool
     {
-        if (! is_null($message->getAttribute('thread_unseen'))) {
-            return (int) $message->getAttribute('thread_unseen') > 0;
-        }
-
-        return ! $message->is_seen;
+        return ! $message->is_seen || (int) $message->getAttribute('thread_unseen') > 0;
     }
 
     private function received(MailboxMessage $message): string
