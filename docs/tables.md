@@ -64,8 +64,9 @@ Viewing needs `accessMailbox`. With `workInMailbox` the table has these bulk act
 Bulk actions only touch messages of the table's folder. Every action is a button on the bulk actions bar
 (`button: true`), disabled until a message is selected, with "Selectie wissen" next to them. On a phone or another
 touch screen the buttons fold into the "Bulk acties" menu, so the bar does not overflow. For writers the bar stays
-visible without a selection (`bulkActionsAlwaysVisible()`) and shows 0 selected. Readers have no bulk actions and see
-no bar.
+visible without a selection (`bulkActionsAlwaysVisible()`) and offers "Selecteer alle ongelezen" (`select_unread`), a
+TableBuilder selection preset that selects the unread rows on the current page only: unseen messages, and
+conversations with at least one unseen message. Readers have no bulk actions and see no bar.
 
 ### Conversations
 

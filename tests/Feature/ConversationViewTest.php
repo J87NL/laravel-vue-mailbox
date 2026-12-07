@@ -345,5 +345,7 @@ it('counts an unseen message without a conversation as unread in the conversatio
     $rows = collect(MessagesTable::build($folder)->toArray()['data'])->keyBy('uid');
 
     expect($rows[1]['__class'] ?? null)->toBe('font-semibold')
-        ->and($rows[2])->not->toHaveKey('__class');
+        ->and($rows[1]['__selectionPresets'] ?? null)->toBe(['0'])
+        ->and($rows[2])->not->toHaveKey('__class')
+        ->and($rows[2])->not->toHaveKey('__selectionPresets');
 });

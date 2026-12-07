@@ -220,3 +220,37 @@ it('shows every message action as a button on the bulk actions bar', function (F
         ],
     ],
 ]);
+
+it('offers writers a preset that selects the unread messages', function (): void {
+    $mailbox = mailbox();
+    $folder = folder($mailbox);
+    storedMessage($folder, 1, ['is_seen' => false]);
+    storedMessage($folder, 2, ['is_seen' => true]);
+    $this->actingAs(member($mailbox, AccessLevel::Write));
+
+    $table = MessagesTable::build($folder)->toArray();
+    $presets = collect($table['data'])->mapWithKeys(fn (array $row): array => [$row['uid'] => $row['__selectionPresets'] ?? null])->all();
+
+    expect($table['selectionPresets'])->toBe([
+        [
+            'key' => '0',
+            'label' => 'Select all unread',
+        ],
+    ])
+        ->and($presets)->toBe([
+            2 => null,
+            1 => ['0'],
+        ]);
+});
+
+it('offers readers no selection preset', function (): void {
+    $mailbox = mailbox();
+    $folder = folder($mailbox);
+    storedMessage($folder, 1, ['is_seen' => false]);
+    $this->actingAs(member($mailbox, AccessLevel::Read));
+
+    $table = MessagesTable::build($folder)->toArray();
+
+    expect($table['selectionPresets'])->toBe([])
+        ->and($table['data'][0])->not->toHaveKey('__selectionPresets');
+});

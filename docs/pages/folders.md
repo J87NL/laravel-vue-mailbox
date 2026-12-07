@@ -170,12 +170,13 @@ Below the `md` breakpoint (768 px) the folder page switches to a mail-app layout
 - **Selection**: rows have no checkboxes until the user picks Selecteren in the menu or long-presses a row (500 ms,
   touch only). In selection mode a tap toggles a row, the title reads "Selecteren" and "Klaar" ends it and clears the
   selection, also on other pages of the list. A selection made on a wider screen opens selection mode when the screen
-  gets narrower, and Selecteren is not offered in an empty folder. The TableBuilder bulk actions bar is hidden until at
-  least one row is selected and then sticks to the
-  bottom of the screen, above the home indicator (`env(safe-area-inset-bottom)`).
+  gets narrower, and Selecteren is not offered in an empty folder. The TableBuilder bulk actions bar is hidden outside
+  selection mode. In selection mode it sticks to the bottom of the screen, above the home indicator
+  (`env(safe-area-inset-bottom)`), with "Selecteer alle ongelezen" and the actions in the "Bulk acties" menu.
 
 The layout uses only the TableBuilder's public slots and data attributes (`data-testid="table-tile"`,
-`data-tile-checkbox`, `data-bulk-actions-bar`, `data-table-sort`, `data-testid="table-columns"`), styled by a small
+`data-tile-checkbox`, `data-bulk-actions-bar` with its `data-selected-count`, `data-table-sort`,
+`data-testid="table-columns"`), styled by a small
 stylesheet in `Index.vue`. A copied `Index.vue` keeps the desktop layout unless you copy those parts too.
 
 ## Adding a folder

@@ -239,7 +239,7 @@ async function startSelecting(): Promise<void> {
 }
 
 function hasSelection(): boolean {
-    return Boolean(list.value?.querySelector('[data-bulk-actions-bar] button:not(:disabled)'))
+    return Boolean(list.value?.querySelector('[data-bulk-actions-bar]:not([data-selected-count="0"])'))
 }
 
 async function stopSelecting(): Promise<void> {
@@ -508,7 +508,7 @@ function switchMailbox(event: Event): void {
         display: none;
     }
 
-    .vue-mailbox-list [data-bulk-actions-bar]:has(button:disabled) {
+    .vue-mailbox-list:not(.is-selecting) [data-bulk-actions-bar][data-selected-count="0"] {
         display: none;
     }
 
@@ -524,7 +524,8 @@ function switchMailbox(event: Event): void {
         padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
     }
 
-    .vue-mailbox-list:has([data-bulk-actions-bar] button:not(:disabled)) {
+    .vue-mailbox-list.is-selecting:has([data-bulk-actions-bar]),
+    .vue-mailbox-list:has([data-bulk-actions-bar]:not([data-selected-count="0"])) {
         padding-bottom: calc(5rem + env(safe-area-inset-bottom));
     }
 }
