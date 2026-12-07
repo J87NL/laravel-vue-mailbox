@@ -521,7 +521,7 @@ function switchMailbox(event: Event): void {
         margin: 0;
         border-width: 1px 0 0;
         border-radius: 0;
-        padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+        padding-bottom: calc(0.5rem + env(safe-area-inset-bottom));
     }
 
     .vue-mailbox-list.is-selecting:has([data-bulk-actions-bar]),
