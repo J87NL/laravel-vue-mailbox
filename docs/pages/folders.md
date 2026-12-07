@@ -136,8 +136,10 @@ The table is a `MessagesTable` (TableBuilder). It polls every `vue-mailbox.poll_
 `:only="['table']"` so a poll only reloads the table:
 
 ```vue
-<TableBuilder :table="table" :only="['table', 'folders']" />
+<TableBuilder :table="table" :only="['table', 'folders']" :row-action-icons="DEFAULT_ROW_ACTION_ICONS" />
 ```
+
+`DEFAULT_ROW_ACTION_ICONS` (from `@table-builder/lib/row-action-icons`) gives the bulk action buttons their icons.
 
 With the conversation view of the mailbox on, the table shows one row per conversation. See
 [Tables](../tables.md#conversations).

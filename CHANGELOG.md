@@ -5,7 +5,7 @@
 - The bar has "Selecteer alle ongelezen", which selects the unread messages and conversations on the current page. New translation `select_unread` (nl and en).
 - On a phone the bar shows in selection mode also with nothing selected, so "Selecteer alle ongelezen" is reachable. It is hidden outside selection mode. `Index.vue` reads the selection from the bar's `data-selected-count` instead of its disabled buttons.
 - In the conversation view an unseen message without a conversation key shows bold as unread. It showed as read before.
-- Every button on the bar has an icon: Archiveren `archive`, Verwijderen `trash`, Markeren als gelezen `mail-open`, Markeren als ongelezen `mail`, Verplaatsen naar map `folder-input`, Markeer als spam `shield-alert`, Geen spam `shield-check`, and `list-checks` on "Selecteer alle ongelezen". The bar is one compact row. `Index.vue` passes the table builder's `DEFAULT_ROW_ACTION_ICONS`, so the app registers nothing.
+- Every button on the bar has an icon: Archiveren `archive`, Verwijderen `trash`, Markeren als gelezen `mail-open`, Markeren als ongelezen `mail`, Verplaatsen naar map `folder-input`, Markeer als spam `shield-alert`, Geen spam `shield-check`, and `list-checks` on "Selecteer alle ongelezen". The bar is one compact row, with "Selectie wissen" next to "Selecteer alle ongelezen". `Index.vue` passes the table builder's `DEFAULT_ROW_ACTION_ICONS`, so the app registers nothing.
 - Needs `tranquil-tools/laravel-vue-table-builder` ^1.30 (with `tranquil-tools/laravel-table-builder` ^1.16). Rebuild the frontend (`npm run build`). See `docs/upgrading.md`.
 
 ## 0.21.1 - 2026-12-05

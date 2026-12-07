@@ -68,12 +68,13 @@ visible without a selection (`bulkActionsAlwaysVisible()`) and offers "Selecteer
 TableBuilder selection preset that selects the unread rows on the current page only: unseen messages, and
 conversations with at least one unseen message. Readers have no bulk actions and see no bar.
 
-The bar is one compact row: the selected count, "Selecteer alle ongelezen" and the action buttons, wrapping only when
-the row runs out of space. The icons are Lucide names the table builder resolves like row action icons: `archive`
+The bar is one compact row: on the left the selected count, "Selecteer alle ongelezen" and "Selectie wissen", on the
+right the action buttons, which wrap onto a next row inside the bar when space runs out. The icons are Lucide names the table builder resolves like row action icons: `archive`
 (Archiveren), `trash` (Verwijderen), `mail-open` (Markeren als gelezen), `mail` (Markeren als ongelezen), `folder-input`
 (Verplaatsen naar map), `shield-alert` (Markeer als spam), `shield-check` (Geen spam) and `list-checks` (Selecteer alle
 ongelezen). `Index.vue` passes the table builder's `DEFAULT_ROW_ACTION_ICONS`, which holds all of them, as
-`rowActionIcons`.
+`rowActionIcons`. Those win over icons of the same name the app registered with `registerRowActionIcons()`, on this
+table only.
 
 ### Conversations
 
