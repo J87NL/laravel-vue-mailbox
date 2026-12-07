@@ -138,8 +138,11 @@ the open folder with `aria-current="page"` and emits `navigate` on a plain click
 
 ## OverflowMenu
 
-`@mailbox/components/OverflowMenu.vue` is the "⋯" button of the phone layouts. It takes `items: MailboxMenuItem[]` and
-renders nothing without items. An item with `href` is an Inertia link, otherwise a button that calls `onSelect`. The
+`@mailbox/components/OverflowMenu.vue` is the "⋯" button of the phone layouts and of the message view's toolbar. It
+takes `items: MailboxMenuItem[]` and renders nothing without items. An item with `href` is an Inertia link, otherwise a
+button that calls `onSelect`. An item with `icon` shows that icon of `@mailbox/icons` before its label, and `title`
+becomes its tooltip. An item with `checked` (`true` or `false`) is a `menuitemcheckbox` with `aria-checked` and a
+checkbox icon; its `onSelect` toggles the value. The
 menu closes on a choice, on Escape (focus returns to the button) and on a tap outside, and the arrow keys move between
 items. `onSelect` runs inside the click handler, so it may ask for a browser permission.
 
@@ -158,7 +161,7 @@ app.provide('mailboxMenu', (): MailboxMenuItem[] => [
 ]);
 ```
 
-`MailboxMenuItem` is `{ key: string, label: string, href?: string, onSelect?: () => void | Promise<void>, disabled?: boolean }`.
+`MailboxMenuItem` is `{ key: string, label: string, href?: string, onSelect?: () => void | Promise<void>, disabled?: boolean, icon?: string, title?: string, checked?: boolean }`.
 Without a provided function the menus show only the package's own entries.
 
 ## Types

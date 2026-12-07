@@ -4,6 +4,7 @@ import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import type { MailboxMenuItem } from '../menu'
 import { useMailboxTranslations } from '../translations'
 import { ui } from '../ui'
+import MailboxIcon from './MailboxIcon.vue'
 
 defineProps<{
     items: MailboxMenuItem[]
@@ -17,7 +18,7 @@ const trigger = ref<HTMLButtonElement | null>(null)
 const menu = ref<HTMLElement | null>(null)
 
 function menuItems(): HTMLElement[] {
-    return Array.from(menu.value?.querySelectorAll<HTMLElement>('[role="menuitem"]:not([aria-disabled="true"])') ?? [])
+    return Array.from(menu.value?.querySelectorAll<HTMLElement>('[role^="menuitem"]:not([aria-disabled="true"])') ?? [])
 }
 
 function close(focusTrigger = false): void {
@@ -143,21 +144,31 @@ onBeforeUnmount(() => {
                     :href="item.href"
                     role="menuitem"
                     tabindex="-1"
-                    class="block min-h-11 px-4 py-3 hover:bg-gray-100 focus:bg-gray-100 focus:outline-none dark:hover:bg-gray-800 dark:focus:bg-gray-800"
+                    class="flex min-h-11 items-center gap-2 px-4 py-3 hover:bg-gray-100 focus:bg-gray-100 focus:outline-none dark:hover:bg-gray-800 dark:focus:bg-gray-800"
+                    :title="item.title"
                     :data-menu-item="item.key"
                     @click="close()"
-                >{{ item.label }}</Link>
+                >
+                    <MailboxIcon v-if="item.icon" :name="item.icon" />
+                    {{ item.label }}
+                </Link>
                 <button
                     v-else
                     type="button"
-                    role="menuitem"
+                    :role="item.checked === undefined ? 'menuitem' : 'menuitemcheckbox'"
                     tabindex="-1"
-                    class="block min-h-11 w-full px-4 py-3 text-left hover:bg-gray-100 focus:bg-gray-100 focus:outline-none disabled:opacity-50 dark:hover:bg-gray-800 dark:focus:bg-gray-800"
+                    class="flex min-h-11 w-full items-center gap-2 px-4 py-3 text-left hover:bg-gray-100 focus:bg-gray-100 focus:outline-none disabled:opacity-50 dark:hover:bg-gray-800 dark:focus:bg-gray-800"
                     :disabled="item.disabled"
                     :aria-disabled="item.disabled ? 'true' : undefined"
+                    :aria-checked="item.checked === undefined ? undefined : (item.checked ? 'true' : 'false')"
+                    :title="item.title"
                     :data-menu-item="item.key"
                     @click="select(item)"
-                >{{ item.label }}</button>
+                >
+                    <MailboxIcon v-if="item.checked !== undefined" :name="item.checked ? 'square-check' : 'square'" />
+                    <MailboxIcon v-else-if="item.icon" :name="item.icon" />
+                    {{ item.label }}
+                </button>
             </template>
         </div>
     </div>

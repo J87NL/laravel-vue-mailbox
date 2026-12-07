@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.23.0 - 2026-12-07
+- New icons in `@mailbox/icons`: `arrow-left`, `bell`, `bell-off`, `chevron-left`, `chevron-right`, `flag`, `flag-off`, `forward`, `mail`, `maximize-2`, `reply`, `reply-all`, `shield-alert`, `shield-check`, `square`, `square-check`, `trash-2` and `user-plus`.
+- `MailboxMenuItem` has the optional keys `icon`, `title` and `checked`. `OverflowMenu` shows the icon before the label and the title as tooltip, and renders an item with `checked` as a `menuitemcheckbox`. See `docs/frontend/components.md#overflowmenu`.
+- Rebuild the frontend (`npm run build`). See `docs/upgrading.md`.
+
 ## 0.22.0 - 2026-12-07
 - Message list: every bulk action (Archiveren, Verwijderen, Markeren als gelezen, Markeren als ongelezen, Verplaatsen naar map, Markeer als spam, Geen spam) is a button on the bulk actions bar, disabled until a message is selected, with "Selectie wissen" next to them. On a phone or another touch screen they fold into the "Bulk acties" menu. See `docs/tables.md#messagestable`.
 - The bar has "Selecteer ongelezen", which selects the unread messages and conversations on the current page. New translation `select_unread` (nl and en).

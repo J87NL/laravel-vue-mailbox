@@ -6,6 +6,9 @@ export interface MailboxMenuItem {
     href?: string
     onSelect?: () => void | Promise<void>
     disabled?: boolean
+    icon?: string
+    title?: string
+    checked?: boolean
 }
 
 export type MailboxMenuItems = () => MailboxMenuItem[]
