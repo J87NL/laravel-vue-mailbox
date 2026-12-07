@@ -47,7 +47,7 @@ return [
     'refresh' => 'Refresh',
     'refreshing' => 'Refreshing…',
     'select_messages' => 'Select',
-    'select_unread' => 'Select all unread',
+    'select_unread' => 'Select unread',
     'send_failed' => 'Message not sent. The mail server replied: :error',
     'spam_allowlist' => 'Trusted senders',
     'spam_allowlist_add' => 'Add',

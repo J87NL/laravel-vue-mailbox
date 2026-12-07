@@ -64,14 +64,14 @@ Viewing needs `accessMailbox`. With `workInMailbox` the table has these bulk act
 Bulk actions only touch messages of the table's folder. Every action is a button with an icon on the bulk actions bar
 (`button: true`), disabled until a message is selected, with "Selectie wissen" next to them. On a phone or another
 touch screen the buttons fold into the "Bulk acties" menu, so the bar does not overflow. For writers the bar stays
-visible without a selection (`bulkActionsAlwaysVisible()`) and offers "Selecteer alle ongelezen" (`select_unread`), a
+visible without a selection (`bulkActionsAlwaysVisible()`) and offers "Selecteer ongelezen" (`select_unread`), a
 TableBuilder selection preset that selects the unread rows on the current page only: unseen messages, and
 conversations with at least one unseen message. Readers have no bulk actions and see no bar.
 
-The bar is one compact row: on the left the selected count, "Selecteer alle ongelezen" and "Selectie wissen", on the
+The bar is one compact row: on the left the selected count, "Selecteer ongelezen" and "Selectie wissen", on the
 right the action buttons, which wrap onto a next row inside the bar when space runs out. The icons are Lucide names the table builder resolves like row action icons: `archive`
 (Archiveren), `trash` (Verwijderen), `mail-open` (Markeren als gelezen), `mail` (Markeren als ongelezen), `folder-input`
-(Verplaatsen naar map), `shield-alert` (Markeer als spam), `shield-check` (Geen spam) and `list-checks` (Selecteer alle
+(Verplaatsen naar map), `shield-alert` (Markeer als spam), `shield-check` (Geen spam) and `list-checks` (Selecteer
 ongelezen). `Index.vue` passes the table builder's `DEFAULT_ROW_ACTION_ICONS`, which holds all of them, as
 `rowActionIcons`. Those win over icons of the same name the app registered with `registerRowActionIcons()`, on this
 table only.

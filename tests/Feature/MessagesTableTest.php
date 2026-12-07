@@ -234,7 +234,7 @@ it('offers writers a preset that selects the unread messages', function (): void
     expect($table['selectionPresets'])->toBe([
         [
             'key' => '0',
-            'label' => 'Select all unread',
+            'label' => 'Select unread',
             'icon' => 'list-checks',
         ],
     ])

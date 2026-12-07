@@ -3,12 +3,12 @@
 Run `composer update j87nl/laravel-vue-mailbox` and read the section for every version you skip. The
 [changelog](https://github.com/J87NL/laravel-vue-mailbox/blob/main/CHANGELOG.md) lists every change.
 
-## From 0.21 to 0.22: bulk action buttons and "Selecteer alle ongelezen"
+## From 0.21 to 0.22: bulk action buttons and "Selecteer ongelezen"
 
 - Needs `tranquil-tools/laravel-vue-table-builder` ^1.30, which brings `tranquil-tools/laravel-table-builder` ^1.16. Run
   `composer update tranquil-tools/laravel-table-builder tranquil-tools/laravel-vue-table-builder` (or pass `-W`) and
   rebuild the frontend (`npm run build`).
-- The message actions are buttons on the bulk actions bar, and the bar has "Selecteer alle ongelezen". See
+- The message actions are buttons on the bulk actions bar, and the bar has "Selecteer ongelezen". See
   [MessagesTable](tables.md#messagestable).
 - Every button on the bar has an icon. `Index.vue` passes the table builder's `DEFAULT_ROW_ACTION_ICONS` as
   `rowActionIcons`, so nothing to register. An app with a copied `Index.vue` copies that prop too.

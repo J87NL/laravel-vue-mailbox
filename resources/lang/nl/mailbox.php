@@ -47,7 +47,7 @@ return [
     'refresh' => 'Vernieuwen',
     'refreshing' => 'Vernieuwen…',
     'select_messages' => 'Selecteren',
-    'select_unread' => 'Selecteer alle ongelezen',
+    'select_unread' => 'Selecteer ongelezen',
     'send_failed' => 'Bericht niet verzonden. De mailserver gaf: :error',
     'spam_allowlist' => 'Vertrouwde afzenders',
     'spam_allowlist_add' => 'Toevoegen',

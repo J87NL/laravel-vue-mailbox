@@ -174,7 +174,7 @@ Below the `md` breakpoint (768 px) the folder page switches to a mail-app layout
   selection, also on other pages of the list. A selection made on a wider screen opens selection mode when the screen
   gets narrower, and Selecteren is not offered in an empty folder. The TableBuilder bulk actions bar is hidden outside
   selection mode. In selection mode it sticks to the bottom of the screen, above the home indicator
-  (`env(safe-area-inset-bottom)`), with "Selecteer alle ongelezen" and the actions in the "Bulk acties" menu.
+  (`env(safe-area-inset-bottom)`), with "Selecteer ongelezen" and the actions in the "Bulk acties" menu.
 
 The layout uses only the TableBuilder's public slots and data attributes (`data-testid="table-tile"`,
 `data-tile-checkbox`, `data-bulk-actions-bar` with its `data-selected-count`, `data-table-sort`,
