@@ -1,7 +1,9 @@
 # Changelog
 
 ## 0.22.0 - 2026-12-07
+- Message list: every bulk action (Archiveren, Verwijderen, Markeren als gelezen, Markeren als ongelezen, Verplaatsen naar map, Markeer als spam, Geen spam) is a button on the bulk actions bar, disabled until a message is selected, with "Selectie wissen" next to them. On a phone or another touch screen they fold into the "Bulk acties" menu. See `docs/tables.md#messagestable`.
 - In the conversation view an unseen message without a conversation key shows bold as unread. It showed as read before.
+- Needs `tranquil-tools/laravel-vue-table-builder` ^1.29 (with `tranquil-tools/laravel-table-builder` ^1.15). Rebuild the frontend (`npm run build`). See `docs/upgrading.md`.
 
 ## 0.21.1 - 2026-12-05
 - Allow j87nl/laravel-mailbox 0.17, which can store a copy of the mail your app sends in the Sent folder. Nothing changes in this package.

@@ -3,6 +3,14 @@
 Run `composer update j87nl/laravel-vue-mailbox` and read the section for every version you skip. The
 [changelog](https://github.com/J87NL/laravel-vue-mailbox/blob/main/CHANGELOG.md) lists every change.
 
+## From 0.21 to 0.22: bulk action buttons
+
+- Needs `tranquil-tools/laravel-vue-table-builder` ^1.29, which brings `tranquil-tools/laravel-table-builder` ^1.15. Run
+  `composer update tranquil-tools/laravel-table-builder tranquil-tools/laravel-vue-table-builder` (or pass `-W`) and
+  rebuild the frontend (`npm run build`).
+- The message actions are buttons on the bulk actions bar. See [MessagesTable](tables.md#messagestable).
+- Nothing to publish or migrate.
+
 ## From 0.21.0 to 0.21.1
 
 - Allows `j87nl/laravel-mailbox` ^0.17, which can store a copy of the mail your app sends in the Sent folder
