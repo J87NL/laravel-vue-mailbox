@@ -68,8 +68,9 @@ visible without a selection (`bulkActionsAlwaysVisible()`) and offers "Selecteer
 TableBuilder selection preset that selects the unread rows on the current page only: unseen messages, and
 conversations with at least one unseen message. Readers have no bulk actions and see no bar.
 
-The bar is one compact row: on the left the selected count, "Selecteer ongelezen" and "Selectie wissen", on the
-right the action buttons, which wrap onto a next row inside the bar when space runs out. The icons are Lucide names the table builder resolves like row action icons: `archive`
+On the left of the bar the count, such as "1 bericht geselecteerd" (`selectionNoun()` with `selected_message` and
+`selected_messages`), with "Selecteer ongelezen" and "Selectie wissen" below it. On the right, aligned to the top, the
+action buttons, which wrap onto a next row inside the bar when space runs out. The icons are Lucide names the table builder resolves like row action icons: `archive`
 (Archiveren), `trash` (Verwijderen), `mail-open` (Markeren als gelezen), `mail` (Markeren als ongelezen), `folder-input`
 (Verplaatsen naar map), `shield-alert` (Markeer als spam), `shield-check` (Geen spam) and `list-checks` (Selecteer
 ongelezen). `Index.vue` passes the table builder's `DEFAULT_ROW_ACTION_ICONS`, which holds all of them, as
@@ -104,7 +105,8 @@ ContactsTable::build($mailbox);
 | Per page | 50 |
 
 Viewing needs `accessMailbox`. With `workInMailbox` a row links to `mailbox.contacts.edit` and has a Delete action
-(with a confirmation), and the table has a "Delete selected" bulk action. Without it the rows have no link, the edit
+(with a confirmation), and the table has a "Delete selected" bulk action. Its bar counts "1 contact geselecteerd" (`selected_contact`,
+`selected_contacts`). Without it the rows have no link, the edit
 route needs `workInMailbox` too.
 
 ## MailboxesTable

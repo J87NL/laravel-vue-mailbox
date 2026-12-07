@@ -238,6 +238,10 @@ it('offers writers a preset that selects the unread messages', function (): void
             'icon' => 'list-checks',
         ],
     ])
+        ->and($table['selectionNoun'])->toBe([
+            'singular' => 'message',
+            'plural' => 'messages',
+        ])
         ->and($presets)->toBe([
             2 => null,
             1 => ['0'],

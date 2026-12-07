@@ -14,7 +14,8 @@ Run `composer update j87nl/laravel-vue-mailbox` and read the section for every v
   `rowActionIcons`, so nothing to register. An app with a copied `Index.vue` copies that prop too.
 - An app with a copied `Index.vue` hides the bar on a phone by its `data-selected-count` now, not by its disabled
   buttons. Copy the page again, or copy `hasSelection()` and the bulk actions bar rules of its stylesheet.
-- New translation `select_unread` (nl and en). Nothing to publish or migrate.
+- New translations `select_unread`, `selected_message`, `selected_messages`, `selected_contact` and `selected_contacts`
+  (nl and en). Nothing to publish or migrate.
 
 ## From 0.21.0 to 0.21.1
 

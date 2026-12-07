@@ -166,6 +166,7 @@ final class MessagesTable extends MailboxTable
 
         $table
             ->bulkActionsAlwaysVisible()
+            ->selectionNoun(__('vue-mailbox::mailbox.selected_message'), __('vue-mailbox::mailbox.selected_messages'))
             ->selectionPreset(__('vue-mailbox::mailbox.select_unread'), fn (MailboxMessage $message): bool => $this->isUnread($message), icon: 'list-checks')
             ->bulkAction(__('mailbox::mailbox.archive'), before: fn (array $ids): int => app(ArchiveMessages::class)->handle($mailbox, $this->messages($ids), auth()->user()), button: true, icon: 'archive')
             ->bulkAction(__('mailbox::mailbox.delete'), before: fn (array $ids): int => app(DeleteMessages::class)->handle($mailbox, $this->messages($ids), auth()->user()), confirm: $mailbox->confirm_delete ? __('mailbox::mailbox.delete_confirm') : false, button: true, icon: 'trash')
