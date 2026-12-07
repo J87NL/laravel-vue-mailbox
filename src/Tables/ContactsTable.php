@@ -85,6 +85,7 @@ final class ContactsTable extends MailboxTable
                         ->delete();
                 },
                 confirm: __('mailbox::mailbox.contact_delete_confirm'),
-            );
+            )
+            ->selectionNoun(__('vue-mailbox::mailbox.selected_contact'), __('vue-mailbox::mailbox.selected_contacts'));
     }
 }

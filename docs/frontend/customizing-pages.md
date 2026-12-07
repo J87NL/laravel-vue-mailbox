@@ -63,6 +63,7 @@ The default pages are built from parts you can import in your own pages:
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
 import TableBuilder from '@table-builder/components/TableBuilder.vue';
+import { DEFAULT_ROW_ACTION_ICONS } from '@table-builder/lib/row-action-icons';
 import type { TableData } from '@table-builder/types/table-builder';
 import FolderList from '@mailbox/components/FolderList.vue';
 import { useMailboxTranslations } from '@mailbox/translations';
@@ -84,7 +85,7 @@ const { t } = useMailboxTranslations();
         <Head :title="mailbox.name" />
         <FolderList :folders="folders" :active-id="folder?.id" />
         <p v-if="syncNotice" role="note">{{ syncNotice }}</p>
-        <TableBuilder v-if="table" :table="table" :only="['table']" />
+        <TableBuilder v-if="table" :table="table" :only="['table']" :row-action-icons="DEFAULT_ROW_ACTION_ICONS" />
         <p v-else>{{ t('syncing') }}</p>
     </div>
 </template>

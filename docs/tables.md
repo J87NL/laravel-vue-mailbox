@@ -61,12 +61,21 @@ Viewing needs `accessMailbox`. With `workInMailbox` the table has these bulk act
 | Mark as spam | core `MarkJunk::junk()`; not in the junk, sent and drafts folders |
 | Not spam | core `MarkJunk::notJunk()`; in the junk folder on every selected message, and in the inbox only when the mailbox's `spam_filter_mode` is not `off`, on the selected messages the spam filter suggested (others are left alone; a selection without one does not call the core at all) |
 
-Bulk actions only touch messages of the table's folder. Every action is a button on the bulk actions bar
+Bulk actions only touch messages of the table's folder. Every action is a button with an icon on the bulk actions bar
 (`button: true`), disabled until a message is selected, with "Selectie wissen" next to them. On a phone or another
 touch screen the buttons fold into the "Bulk acties" menu, so the bar does not overflow. For writers the bar stays
-visible without a selection (`bulkActionsAlwaysVisible()`) and offers "Selecteer alle ongelezen" (`select_unread`), a
+visible without a selection (`bulkActionsAlwaysVisible()`) and offers "Selecteer ongelezen" (`select_unread`), a
 TableBuilder selection preset that selects the unread rows on the current page only: unseen messages, and
 conversations with at least one unseen message. Readers have no bulk actions and see no bar.
+
+On the left of the bar the count, such as "1 bericht geselecteerd" (`selectionNoun()` with `selected_message` and
+`selected_messages`), with "Selecteer ongelezen" and "Selectie wissen" below it. On the right, aligned to the top, the
+action buttons, which wrap onto a next row inside the bar when space runs out. The icons are Lucide names the table builder resolves like row action icons: `archive`
+(Archiveren), `trash` (Verwijderen), `mail-open` (Markeren als gelezen), `mail` (Markeren als ongelezen), `folder-input`
+(Verplaatsen naar map), `shield-alert` (Markeer als spam), `shield-check` (Geen spam) and `list-checks` (Selecteer
+ongelezen). `Index.vue` passes the table builder's `DEFAULT_ROW_ACTION_ICONS`, which holds all of them, as
+`rowActionIcons`. Those win over icons of the same name the app registered with `registerRowActionIcons()`, on this
+table only.
 
 ### Conversations
 
@@ -96,7 +105,8 @@ ContactsTable::build($mailbox);
 | Per page | 50 |
 
 Viewing needs `accessMailbox`. With `workInMailbox` a row links to `mailbox.contacts.edit` and has a Delete action
-(with a confirmation), and the table has a "Delete selected" bulk action. Without it the rows have no link, the edit
+(with a confirmation), and the table has a "Delete selected" bulk action. Its bar counts "1 contact geselecteerd" (`selected_contact`,
+`selected_contacts`). Without it the rows have no link, the edit
 route needs `workInMailbox` too.
 
 ## MailboxesTable

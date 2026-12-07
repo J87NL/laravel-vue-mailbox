@@ -42,7 +42,8 @@ it('lets writers manage the address book and readers only look', function (): vo
         ->get(route('mailbox.contacts.index', $mailbox))
         ->assertOk()
         ->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page
-            ->where('table.rowLinks', [route('mailbox.contacts.edit', [$mailbox, $contact])]));
+            ->where('table.rowLinks', [route('mailbox.contacts.edit', [$mailbox, $contact])])
+            ->where('table.selectionNoun', ['singular' => 'contact', 'plural' => 'contacts']));
 
     $this->actingAs(member($mailbox, AccessLevel::Read))
         ->get(route('mailbox.contacts.index', $mailbox))
