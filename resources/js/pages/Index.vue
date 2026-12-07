@@ -4,6 +4,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import Form from '@form-builder/components/Form.vue'
 import type { FormSchema } from '@form-builder/types/form-builder'
 import TableBuilder from '@table-builder/components/TableBuilder.vue'
+import { DEFAULT_ROW_ACTION_ICONS } from '@table-builder/lib/row-action-icons'
 import { useMailboxConfirm } from '@mailbox/confirm'
 import type { TableData } from '@table-builder/types/table-builder'
 import FolderList from '@mailbox/components/FolderList.vue'
@@ -454,7 +455,7 @@ function switchMailbox(event: Event): void {
                 @pointercancel="cancelPress"
                 @contextmenu="onContextMenu"
             >
-                <TableBuilder :key="tableKey" :table="table" :only="['table', 'folders']" :confirm="confirm" grid-class="grid-cols-1">
+                <TableBuilder :key="tableKey" :table="table" :only="['table', 'folders']" :confirm="confirm" :row-action-icons="DEFAULT_ROW_ACTION_ICONS" grid-class="grid-cols-1">
                     <template #tile="{ row }">
                         <div class="flex min-w-0 items-center gap-2" data-mailbox-row-top>
                             <span

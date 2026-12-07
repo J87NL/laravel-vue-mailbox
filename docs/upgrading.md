@@ -10,10 +10,8 @@ Run `composer update j87nl/laravel-vue-mailbox` and read the section for every v
   rebuild the frontend (`npm run build`).
 - The message actions are buttons on the bulk actions bar, and the bar has "Selecteer alle ongelezen". See
   [MessagesTable](tables.md#messagestable).
-- Every button on the bar has an icon. They resolve through the table builder's row action icons: call
-  `registerDefaultRowActionIcons()` from `@table-builder/lib/row-action-icons` once in your `app.ts`, or register
-  `archive`, `trash`, `mail-open`, `mail`, `folder-input`, `shield-alert`, `shield-check` and `list-checks` yourself
-  with `registerRowActionIcons()`. Without them the buttons show their label only.
+- Every button on the bar has an icon. `Index.vue` passes the table builder's `DEFAULT_ROW_ACTION_ICONS` as
+  `rowActionIcons`, so nothing to register. An app with a copied `Index.vue` copies that prop too.
 - An app with a copied `Index.vue` hides the bar on a phone by its `data-selected-count` now, not by its disabled
   buttons. Copy the page again, or copy `hasSelection()` and the bulk actions bar rules of its stylesheet.
 - New translation `select_unread` (nl and en). Nothing to publish or migrate.

@@ -72,8 +72,8 @@ The bar is one compact row: the selected count, "Selecteer alle ongelezen" and t
 the row runs out of space. The icons are Lucide names the table builder resolves like row action icons: `archive`
 (Archiveren), `trash` (Verwijderen), `mail-open` (Markeren als gelezen), `mail` (Markeren als ongelezen), `folder-input`
 (Verplaatsen naar map), `shield-alert` (Markeer als spam), `shield-check` (Geen spam) and `list-checks` (Selecteer alle
-ongelezen). `registerDefaultRowActionIcons()` of the table builder registers all of them. Without it the buttons show
-their label only.
+ongelezen). `Index.vue` passes the table builder's `DEFAULT_ROW_ACTION_ICONS`, which holds all of them, as
+`rowActionIcons`.
 
 ### Conversations
 
