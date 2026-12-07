@@ -1,8 +1,12 @@
 # Changelog
 
 ## 0.23.0 - 2026-12-07
+- Message view: the toolbar has three groups that each wrap on their own, so it never overflows. Navigation on the left (Terug, and Vorige and Volgende as chevron icon buttons with the label in `aria-label` and the J or K hint as `title`), replying (Beantwoorden, Allen beantwoorden, Doorsturen) and organising on the right (Archiveren, Markeren als ongelezen, Markeren or Markering weg, Verplaatsen naar…, Markeer als spam or Geen spam, Verwijderen). See `docs/pages/messages.md#toolbar`.
+- The rarely used items moved into a "⋯" menu at the end of the toolbar: Toevoegen aan adresboek, Volledig scherm, Meldingen aanzetten or uitzetten voor deze mailbox, and "Daarna volgende openen" as a checkbox item. The host's `actions` slot sits before that menu. In the full-screen view the menu holds Toevoegen aan adresboek and "Daarna volgende openen".
+- Every toolbar button has a Lucide icon next to its label (`arrow-left`, `chevron-left`, `chevron-right`, `reply`, `reply-all`, `forward`, `archive`, `mail`, `flag` / `flag-off`, `folder-input`, `shield-alert` / `shield-check`, `trash-2`, `user-plus`, `maximize-2`, `bell` / `bell-off`). The phone layout's "⋯" menus show the same icons, and its bottom bar uses them too.
 - New icons in `@mailbox/icons`: `arrow-left`, `bell`, `bell-off`, `chevron-left`, `chevron-right`, `flag`, `flag-off`, `forward`, `mail`, `maximize-2`, `reply`, `reply-all`, `shield-alert`, `shield-check`, `square`, `square-check`, `trash-2` and `user-plus`.
 - `MailboxMenuItem` has the optional keys `icon`, `title` and `checked`. `OverflowMenu` shows the icon before the label and the title as tooltip, and renders an item with `checked` as a `menuitemcheckbox`. See `docs/frontend/components.md#overflowmenu`.
+- `MessageActions` uses `extraItems` and a default slot in the toolbar variant too. See `docs/frontend/components.md#messageactions`.
 - Rebuild the frontend (`npm run build`). See `docs/upgrading.md`.
 
 ## 0.22.0 - 2026-12-07

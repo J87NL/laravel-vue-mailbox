@@ -13,9 +13,10 @@ overflow menu with the [mailbox menu](frontend/components.md#mailbox-menu).
 
 ## Turning them on
 
-Notifications are switched per mailbox. The folder page and the message view show a toggle button next to the other
-toolbar buttons (`@mailbox/components/NotificationToggle.vue` with the `mailbox-id` of the open mailbox), which
-switches notifications for that mailbox only:
+Notifications are switched per mailbox. The folder page shows a toggle button next to the other toolbar buttons
+(`@mailbox/components/NotificationToggle.vue` with the `mailbox-id` of the open mailbox), and the message view has the
+same toggle as an item of its "⋯" menu, with a `bell` icon (`bell-off` while on). It switches notifications for that
+mailbox only:
 
 | State | Button | Meaning |
 |---|---|---|
@@ -108,7 +109,7 @@ It is `null` for a guest and for a user without `accessAnyMailbox`, which hides 
 
 ## In your own layout
 
-The default pages already include the toggle, so hosts that use them need nothing. To keep notifications running on
+The default pages already include the toggle (on the message view as an item of the "⋯" menu), so hosts that use them need nothing. To keep notifications running on
 other pages of the app, put the toggle (or the composable) in the layout of those pages and add the
 `ShareMailboxNavigation` middleware to their routes:
 

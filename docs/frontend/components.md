@@ -108,8 +108,11 @@ it sends `html`. See [Message view](../pages/messages.md#the-message-frame).
 
 The reply, reply all, forward, archive, delete (with a confirmation through `confirm`, or the choice between this message and the
 whole conversation through `mailboxChoice`, see [Choices](#choices)), mark unread, flag and move
-controls, and "Add to address book". It renders only the controls whose URL it gets, inside a `display: contents` wrapper, so they lay out as items of
-your toolbar. Every action posts with `preserveState`; flag and unflag return to the
+controls, and "Add to address book", each with an icon. It renders only the controls whose URL it gets, inside a
+`display: contents` wrapper with two groups, so they lay out as items of your toolbar: the replying group
+(`data-mailbox-action-group="reply"`) and the organising group (`data-mailbox-action-group="organise"`, pushed right
+with `ml-auto`), which ends with the default slot and a "⋯" `OverflowMenu` holding "Add to address book", the
+`extraItems` and the checkbox item "Daarna volgende openen". Every action posts with `preserveState`; flag and unflag return to the
 message, the other actions go to the folder.
 
 | Prop | Type | Description |
@@ -124,7 +127,9 @@ message, the other actions go to the folder.
 | `folderRole` | `MailboxFolder['role']` | The `folderRole` prop, picks "Markeer als spam" or "Geen spam" |
 | `spamSuggested` | `boolean` | The `spamSuggested` prop: also offers "Geen spam" on a suggested message in the inbox |
 | `variant` | `'toolbar' \| 'bar'` | `toolbar` (default): every control as above. `bar`: the compact bottom bar of the phone layout, with Reply, Forward, Archive and Delete as icon buttons and the other actions in an `OverflowMenu` |
-| `extraItems` | `MailboxMenuItem[]` | Extra entries for the overflow menu of the `bar` variant |
+| `extraItems` | `MailboxMenuItem[]` | Extra entries for the "⋯" menu: after "Add to address book" in the `toolbar` variant (the message view passes Full screen and the notifications toggle), at the end in the `bar` variant |
+
+The default slot of the `toolbar` variant renders in the organising group, before the "⋯" menu.
 
 ## FolderSheet
 

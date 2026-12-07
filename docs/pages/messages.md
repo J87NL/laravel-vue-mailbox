@@ -34,8 +34,8 @@ The server finds each neighbour with at most two `limit 1` queries on the list q
 sent_at)` index of the core, so it never loads the list. The page number in the query (`messages_page`) is kept as it
 was, so Back lands on the page the list was on before, also after stepping past its last row.
 
-The default page shows "Vorige" and "Volgende" (`previous_message`, `next_message`) next to Back, disabled at the ends
-of the list.
+The default page shows "Vorige" and "Volgende" (`previous_message`, `next_message`) next to Back as chevron icon
+buttons, disabled at the ends of the list.
 
 ### Keyboard shortcuts
 
@@ -47,7 +47,8 @@ Meta held, or while the message frame has the focus. The page uses `useMessageHo
 
 ## Open the next message after archiving
 
-Next to Archive the default page has the checkbox "Daarna volgende openen" (`open_next_after_archive`). With it on,
+The "⋯" menu of the toolbar has the checkbox item "Daarna volgende openen" (`open_next_after_archive`, a
+`menuitemcheckbox`). With it on,
 Archive posts `open_next: true` and the server lands on the next message of the list (the one "Volgende" pointed to)
 instead of the folder, or on the folder when the archived message was the last one. The next message opens with a fresh page state
 (full-screen view closed, scrolled to the top). See
@@ -130,16 +131,17 @@ Below `md` the message view is a full-screen page:
 - a sticky bottom bar above the home indicator with Beantwoorden, Doorsturen, Archiveren and Verwijderen and a "⋯"
   menu with Allen beantwoorden, Markeer als spam or Geen spam, Markeer als ongelezen, Markeren, and Toevoegen aan
   adresboek (`MessageActions` with `variant="bar"`). Delete asks for confirmation or a choice exactly as on desktop.
+  The menu items have the same icons as the desktop toolbar.
 
-The desktop toolbar, Full screen button and history stay as they are from `md` up; the conversation list moves below
+From `md` up the page shows the grouped desktop toolbar (see [Toolbar](#toolbar)) and the history; the conversation list moves below
 the message on a phone. Actions a host adds through the `actions` slot show in a row below the message on a phone.
 
 ## Full screen
 
-The Full screen button opens the message in a full-screen dialog that the package renders itself (a `role="dialog"`
+"Volledig scherm" in the "⋯" menu of the toolbar opens the message in a full-screen dialog that the package renders itself (a `role="dialog"`
 overlay teleported to `<body>`, `z-40`), so it does not depend on a dialog component of the host. The reply, forward,
 archive, delete, flag, move and address book actions stay available in it. Esc (also inside the message) and the Close
-button close it, and focus returns to the button. While it is open, every other element directly under `<body>` is
+button close it, and focus returns to the "⋯" menu button it was opened from. While it is open, every other element directly under `<body>` is
 `inert`, so keyboard focus and assistive technology stay inside the dialog; elements added later, such as the host's
 confirm dialog, are not affected. Flag and unflag keep the dialog open (`preserveState`); mark unread, archive,
 delete and move go to the folder. The host's confirm dialog, which the delete action asks through
@@ -222,22 +224,37 @@ The default page offers, depending on the URLs it gets:
 
 - Reply, Reply all and Forward, linking to `composeUrl` with `?reply={id}&mode=reply|reply_all|forward`. See
   [Compose, reply and forward](compose.md).
-- Archive with the "Daarna volgende openen" checkbox (see [Open the next message after archiving](#open-the-next-message-after-archiving)), "Markeer als spam" (or "Geen spam" in the junk folder, none in Sent and Drafts), "Geen spam" next to
-  "Markeer als spam" when `spamSuggested` is true, Delete (with a
+- Archive, Mark unread, Flag or Unflag, a "Move to" select, "Markeer als spam" (or "Geen spam" in the junk folder,
+  none in Sent and Drafts), "Geen spam" next to "Markeer als spam" when `spamSuggested` is true, and Delete (with a
   confirmation only when `confirmDelete` is true; when `conversation` lists more than one message it asks "Alleen dit
   bericht" or "Hele conversatie" instead, through the host's `mailboxChoice`, see
-  [Choices](../frontend/components.md#choices)), Mark unread, Flag or Unflag, and a "Move to" select, all posted to
-  `actionsUrl`. See [Message actions](folders.md#message-actions).
+  [Choices](../frontend/components.md#choices)), all posted to `actionsUrl`. See
+  [Message actions](folders.md#message-actions).
 - Add to address book, posted to `contactUrl`.
 - Previous and Next, see [Previous and next](#previous-and-next).
 - Full screen, see above.
 - The toggle for browser notifications of this mailbox, see [Browser notifications](../notifications.md).
 
-The actions are the `MessageActions` component, used both in the toolbar and in the full-screen dialog.
+From `md` up the toolbar has three groups, each wrapping on its own so the row never overflows:
+
+| Group | Controls |
+|---|---|
+| Navigation, left | Terug, and Vorige and Volgende as icon buttons (chevrons) with the label in `aria-label` and the J or K hint as `title` |
+| Replying | Beantwoorden (primary), Allen beantwoorden, Doorsturen |
+| Organising, right | Archiveren, Markeren als ongelezen, Markeren or Markering weg, Verplaatsen naar…, Markeer als spam or Geen spam, Verwijderen (last, red), the host's `actions` slot and a "⋯" menu |
+
+On the message view the "⋯" menu holds the rarely used items: Toevoegen aan adresboek, Volledig scherm, the notifications toggle and the
+checkbox item "Daarna volgende openen". Every button has a [Lucide](https://lucide.dev) icon next to its label:
+`arrow-left`, `chevron-left`, `chevron-right`, `reply`, `reply-all`, `forward`, `archive`, `mail`, `flag` (`flag-off`
+on a flagged message), `folder-input`, `shield-alert`, `shield-check`, `trash-2`, `user-plus`, `maximize-2` and
+`bell` (`bell-off` while notifications are on).
+
+The actions are the `MessageActions` component, used both in the toolbar and in the full-screen dialog. In the dialog
+its "⋯" menu holds Toevoegen aan adresboek and "Daarna volgende openen".
 
 ### Extra actions of the host
 
-The page has an `actions` slot, rendered after the package actions in the toolbar and again in the full-screen
+The page has an `actions` slot, rendered in the organising group before the "⋯" menu in the toolbar and again in the full-screen
 dialog, so host actions stay available there too. A host wraps the page and fills the slot:
 
 ```vue
