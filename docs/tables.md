@@ -30,7 +30,7 @@ MessagesTable::build($folder);
 | Per page | `config('vue-mailbox.per_page')`, default 50 |
 | Poll | `config('vue-mailbox.poll_seconds')`, default 30 |
 | Row link | `mailbox.messages.show`, with the current `messages_*` query parameters (search, filters, sort, page) |
-| Row class | `font-semibold` for unread messages (for a conversation: when any message in it is unread) |
+| Row class | `font-semibold` for unread messages (for a conversation: when any message in it is unread; a message without a conversation key by its own state) |
 | Layout | Tiles below `md` (`gridBelow('md')`), filled by the folder page with the phone list item, see [On a phone](pages/folders.md#on-a-phone) |
 | Hidden column | `received_short` (`MessagesTable::SHORT_DATE`): the received date as a mail app shows it, not visible, not in the column picker and not exported. Made by `J87NL\VueMailbox\Support\ShortDate::format()` |
 
@@ -61,9 +61,12 @@ Viewing needs `accessMailbox`. With `workInMailbox` the table has these bulk act
 | Mark as spam | core `MarkJunk::junk()`; not in the junk, sent and drafts folders |
 | Not spam | core `MarkJunk::notJunk()`; in the junk folder on every selected message, and in the inbox only when the mailbox's `spam_filter_mode` is not `off`, on the selected messages the spam filter suggested (others are left alone; a selection without one does not call the core at all) |
 
-Bulk actions only touch messages of the table's folder. For writers the bulk actions bar stays visible without a
-selection (`bulkActionsAlwaysVisible()`): it shows 0 selected and its menu is disabled until a message is selected.
-Readers have no bulk actions and see no bar.
+Bulk actions only touch messages of the table's folder. Every action is a button on the bulk actions bar
+(`button: true`), disabled until a message is selected, with "Selectie wissen" next to them. On a phone or another
+touch screen the buttons fold into the "Bulk acties" menu, so the bar does not overflow. For writers the bar stays
+visible without a selection (`bulkActionsAlwaysVisible()`) and offers "Selecteer alle ongelezen" (`select_unread`), a
+TableBuilder selection preset that selects the unread rows on the current page only: unseen messages, and
+conversations with at least one unseen message. Readers have no bulk actions and see no bar.
 
 ### Conversations
 

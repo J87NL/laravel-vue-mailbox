@@ -326,3 +326,26 @@ it('finds the open message in a very long conversation', function (): void {
             ->where('conversation.0.id', $open->id - 25)
             ->where('conversation.49.id', $open->id + 24));
 });
+
+it('counts an unseen message without a conversation as unread in the conversation view', function (): void {
+    $mailbox = mailbox([
+        'conversation_view' => true,
+    ]);
+    $folder = folder($mailbox);
+    storedMessage($folder, 1, [
+        'is_seen' => false,
+        'thread_key' => null,
+    ]);
+    storedMessage($folder, 2, [
+        'is_seen' => true,
+        'thread_key' => null,
+    ]);
+    $this->actingAs(member($mailbox, AccessLevel::Write));
+
+    $rows = collect(MessagesTable::build($folder)->toArray()['data'])->keyBy('uid');
+
+    expect($rows[1]['__class'] ?? null)->toBe('font-semibold')
+        ->and($rows[1]['__selectionPresets'] ?? null)->toBe(['0'])
+        ->and($rows[2])->not->toHaveKey('__class')
+        ->and($rows[2])->not->toHaveKey('__selectionPresets');
+});

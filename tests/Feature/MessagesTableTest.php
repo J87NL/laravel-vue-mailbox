@@ -186,3 +186,71 @@ it('switches to a list of tiles below the md breakpoint with a short date per ro
         ->and($table['data'][0][MessagesTable::SHORT_DATE])->toBe('17:45')
         ->and($table['data'][0]['sent_at'])->toBe('17:45');
 });
+
+it('shows every message action as a button on the bulk actions bar', function (FolderRole $role, array $labels): void {
+    $mailbox = mailbox();
+    $folder = folder($mailbox, $role === FolderRole::Inbox ? 'INBOX' : $role->name, $role);
+    $this->actingAs(member($mailbox, AccessLevel::Write));
+
+    $actions = collect(json_decode(json_encode(MessagesTable::build($folder)->toArray()['bulkActions']), true));
+
+    expect($actions->pluck('label')->all())->toBe($labels)
+        ->and($actions->pluck('button')->unique()->all())->toBe([true]);
+})->with([
+    'inbox' => [
+        FolderRole::Inbox,
+        [
+            'Archive',
+            'Delete',
+            'Mark as read',
+            'Mark as unread',
+            'Move to folder',
+            'Mark as spam',
+        ],
+    ],
+    'junk' => [
+        FolderRole::Junk,
+        [
+            'Archive',
+            'Delete',
+            'Mark as read',
+            'Mark as unread',
+            'Move to folder',
+            'Not spam',
+        ],
+    ],
+]);
+
+it('offers writers a preset that selects the unread messages', function (): void {
+    $mailbox = mailbox();
+    $folder = folder($mailbox);
+    storedMessage($folder, 1, ['is_seen' => false]);
+    storedMessage($folder, 2, ['is_seen' => true]);
+    $this->actingAs(member($mailbox, AccessLevel::Write));
+
+    $table = MessagesTable::build($folder)->toArray();
+    $presets = collect($table['data'])->mapWithKeys(fn (array $row): array => [$row['uid'] => $row['__selectionPresets'] ?? null])->all();
+
+    expect($table['selectionPresets'])->toBe([
+        [
+            'key' => '0',
+            'label' => 'Select all unread',
+        ],
+    ])
+        ->and($presets)->toBe([
+            2 => null,
+            1 => ['0'],
+        ]);
+});
+
+it('offers readers no selection preset', function (): void {
+    $mailbox = mailbox();
+    $folder = folder($mailbox);
+    storedMessage($folder, 1, ['is_seen' => false]);
+    $this->actingAs(member($mailbox, AccessLevel::Read));
+
+    $table = MessagesTable::build($folder)->toArray();
+
+    expect($table['selectionPresets'])->toBe([])
+        ->and($table['data'][0])->not->toHaveKey('__selectionPresets');
+});
