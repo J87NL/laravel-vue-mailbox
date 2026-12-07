@@ -202,10 +202,10 @@ it('shows every message action as a button with an icon on the bulk actions bar'
         [
             'Archive' => 'archive',
             'Delete' => 'trash',
-            'Mark as read' => 'mail-open',
-            'Mark as unread' => 'mail',
-            'Move to folder' => 'folder-input',
-            'Mark as spam' => 'shield-alert',
+            'Read' => 'mail-open',
+            'Unread' => 'mail',
+            'Move' => 'folder-input',
+            'Spam' => 'shield-alert',
         ],
     ],
     'junk' => [
@@ -213,9 +213,9 @@ it('shows every message action as a button with an icon on the bulk actions bar'
         [
             'Archive' => 'archive',
             'Delete' => 'trash',
-            'Mark as read' => 'mail-open',
-            'Mark as unread' => 'mail',
-            'Move to folder' => 'folder-input',
+            'Read' => 'mail-open',
+            'Unread' => 'mail',
+            'Move' => 'folder-input',
             'Not spam' => 'shield-check',
         ],
     ],

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.23.1 - 2026-12-07
+- Message list: the bulk action buttons have short labels, so they fit on one row next to the count: Gelezen, Ongelezen, Verplaatsen and Spam (en: Read, Unread, Move, Spam). New translations `bulk_mark_read`, `bulk_mark_unread`, `bulk_move` and `bulk_mark_junk`. The message view keeps its own labels.
+
 ## 0.23.0 - 2026-12-07
 - Message view: the toolbar has three groups that each wrap on their own, so it never overflows. Navigation on the left (Terug, and Vorige and Volgende as chevron icon buttons with the label in `aria-label` and the J or K hint as `title`), replying (Beantwoorden, Allen beantwoorden, Doorsturen) and organising on the right (Archiveren, Markeren als ongelezen, Markeren or Markering weg, Verplaatsen naar…, Markeer als spam or Geen spam, Verwijderen). See `docs/pages/messages.md#toolbar`.
 - The rarely used items moved into a "⋯" menu at the end of the toolbar: Toevoegen aan adresboek, Volledig scherm, Meldingen aanzetten or uitzetten voor deze mailbox, and "Daarna volgende openen" as a checkbox item. The host's `actions` slot sits before that menu. In the full-screen view the menu holds Toevoegen aan adresboek and "Daarna volgende openen".

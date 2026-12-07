@@ -86,7 +86,7 @@ it('offers mark as spam outside the junk folder and not spam inside it as bulk a
         ->viewData('page')['props']['table']['bulkActions'])
         ->pluck('label');
 
-    expect($labels->contains(__('mailbox::mailbox.mark_junk')))->toBe($expected === 'junk')
+    expect($labels->contains(__('vue-mailbox::mailbox.bulk_mark_junk')))->toBe($expected === 'junk')
         ->and($labels->contains(__('mailbox::mailbox.mark_not_junk')))->toBe($expected === 'not_junk');
 })->with([
     'inbox' => [
