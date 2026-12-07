@@ -3,6 +3,16 @@
 Run `composer update j87nl/laravel-vue-mailbox` and read the section for every version you skip. The
 [changelog](https://github.com/J87NL/laravel-vue-mailbox/blob/main/CHANGELOG.md) lists every change.
 
+## From 0.22 to 0.23: grouped message toolbar with icons
+
+- Rebuild the frontend (`npm run build`). Nothing to publish or migrate.
+- The message view's toolbar has three groups with an icon on every button. Toevoegen aan adresboek, Volledig scherm,
+  the notifications toggle and "Daarna volgende openen" moved into a "⋯" menu. See
+  [Toolbar](pages/messages.md#toolbar).
+- A host that fills the `actions` slot sees its actions in the organising group, before the "⋯" menu.
+- An app with a copied `Show.vue` or `MessageActions.vue` keeps the old row. Copy `Show.vue`, `MessageActions.vue`,
+  `OverflowMenu.vue`, `MailboxIcon.vue`, `icons.ts` and `menu.ts` again to get the new toolbar.
+
 ## From 0.21 to 0.22: bulk action buttons and "Selecteer ongelezen"
 
 - Needs `tranquil-tools/laravel-vue-table-builder` ^1.30, which brings `tranquil-tools/laravel-table-builder` ^1.16. Run

@@ -8,6 +8,7 @@ import { useMailboxConfirm } from '../confirm'
 import type { MailboxMenuItem } from '../menu'
 import { useMailboxTranslations } from '../translations'
 import { ui } from '../ui'
+import MailboxIcon from './MailboxIcon.vue'
 import OverflowMenu from './OverflowMenu.vue'
 
 const props = defineProps<{
@@ -113,34 +114,68 @@ const barMenu = computed((): MailboxMenuItem[] => {
     const items: MailboxMenuItem[] = []
 
     if (props.composeUrl) {
-        items.push({ key: 'reply_all', label: t('reply_all'), href: replyUrl('reply_all') })
+        items.push({ key: 'reply_all', label: t('reply_all'), icon: 'reply-all', href: replyUrl('reply_all') })
     }
 
     if (props.actionsUrl) {
         if (junkAction.value) {
             const action = junkAction.value
 
-            items.push({ key: action, label: t(action === 'junk' ? 'mark_junk' : 'mark_not_junk'), onSelect: () => act(action) })
+            items.push({ key: action, label: t(junkLabel(action)), icon: junkIcon(action), onSelect: () => act(action) })
         }
 
         if (props.spamSuggested && junkAction.value === 'junk') {
-            items.push({ key: 'not_junk', label: t('mark_not_junk'), onSelect: () => act('not_junk') })
+            items.push({ key: 'not_junk', label: t('mark_not_junk'), icon: 'shield-check', onSelect: () => act('not_junk') })
         }
 
-        items.push({ key: 'unread', label: t('mark_unread'), onSelect: () => act('unread') })
-        items.push({
-            key: 'flag',
-            label: props.message.is_flagged ? t('unflag') : t('flag'),
-            onSelect: () => act(props.message.is_flagged ? 'unflag' : 'flag'),
-        })
+        items.push({ key: 'unread', label: t('mark_unread'), icon: 'mail', onSelect: () => act('unread') })
+        items.push({ key: 'flag', label: flagLabel.value, icon: flagIcon.value, onSelect: toggleFlag })
     }
 
     if (props.contactUrl) {
-        items.push({ key: 'add_contact', label: t('add_contact'), onSelect: addContact })
+        items.push(contactItem())
     }
 
     return [...items, ...(props.extraItems ?? [])]
 })
+
+const toolbarMenu = computed((): MailboxMenuItem[] => {
+    const items: MailboxMenuItem[] = props.contactUrl ? [contactItem()] : []
+
+    items.push(...(props.extraItems ?? []))
+
+    if (props.actionsUrl) {
+        items.push({
+            key: 'open_next',
+            label: t('open_next_after_archive'),
+            title: t('open_next_after_archive_hint'),
+            checked: openNext.value,
+            onSelect: () => setOpenNext(!openNext.value),
+        })
+    }
+
+    return items
+})
+
+const flagLabel = computed((): string => props.message.is_flagged ? t('unflag') : t('flag'))
+
+const flagIcon = computed((): string => props.message.is_flagged ? 'flag-off' : 'flag')
+
+function toggleFlag(): void {
+    act(props.message.is_flagged ? 'unflag' : 'flag')
+}
+
+function junkLabel(action: 'junk' | 'not_junk'): string {
+    return action === 'junk' ? 'mark_junk' : 'mark_not_junk'
+}
+
+function junkIcon(action: 'junk' | 'not_junk'): string {
+    return action === 'junk' ? 'shield-alert' : 'shield-check'
+}
+
+function contactItem(): MailboxMenuItem {
+    return { key: 'add_contact', label: t('add_contact'), icon: 'user-plus', onSelect: addContact }
+}
 
 function replyUrl(mode: string): string {
     const url = new URL(props.composeUrl ?? '', window.location.origin)
@@ -156,21 +191,21 @@ function replyUrl(mode: string): string {
     <div v-if="variant === 'bar'" class="flex w-full min-w-0 items-stretch gap-1" data-mailbox-action-bar>
         <template v-if="composeUrl">
             <Link :href="replyUrl('reply')" :class="barButton" data-action="reply">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 17 4 12 9 7" /><path d="M20 18v-2a4 4 0 0 0-4-4H4" /></svg>
+                <MailboxIcon name="reply" :size="20" />
                 <span class="max-w-full truncate">{{ t('reply') }}</span>
             </Link>
             <Link :href="replyUrl('forward')" :class="barButton" data-action="forward">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 17 20 12 15 7" /><path d="M4 18v-2a4 4 0 0 1 4-4h12" /></svg>
+                <MailboxIcon name="forward" :size="20" />
                 <span class="max-w-full truncate">{{ t('forward') }}</span>
             </Link>
         </template>
         <template v-if="actionsUrl">
             <button type="button" :class="barButton" data-action="archive" @click="archive">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="5" x="2" y="3" rx="1" /><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" /><path d="M10 12h4" /></svg>
+                <MailboxIcon name="archive" :size="20" />
                 <span class="max-w-full truncate">{{ t('archive') }}</span>
             </button>
             <button type="button" :class="[barButton, 'text-red-700 dark:text-red-300']" data-action="delete" @click="remove">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /></svg>
+                <MailboxIcon name="trash-2" :size="20" />
                 <span class="max-w-full truncate">{{ t('delete') }}</span>
             </button>
         </template>
@@ -179,34 +214,56 @@ function replyUrl(mode: string): string {
         </div>
     </div>
     <div v-else class="contents">
-        <template v-if="composeUrl">
-            <Link :href="replyUrl('reply')" :class="ui.primaryButton">{{ t('reply') }}</Link>
-            <Link :href="replyUrl('reply_all')" :class="ui.button">{{ t('reply_all') }}</Link>
-            <Link :href="replyUrl('forward')" :class="ui.button">{{ t('forward') }}</Link>
-        </template>
-        <template v-if="actionsUrl">
-            <button type="button" :class="ui.button" @click="archive">{{ t('archive') }}</button>
-            <label class="inline-flex items-center gap-1.5 text-sm" :title="t('open_next_after_archive_hint')">
-                <input
-                    type="checkbox"
-                    class="rounded border-gray-300 dark:border-gray-600"
-                    :checked="openNext"
-                    @change="setOpenNext(($event.target as HTMLInputElement).checked)"
-                >
-                {{ t('open_next_after_archive') }}
-            </label>
-            <button v-if="junkAction" type="button" :class="ui.button" @click="act(junkAction)">{{ t(junkAction === 'junk' ? 'mark_junk' : 'mark_not_junk') }}</button>
-            <button v-if="spamSuggested && junkAction === 'junk'" type="button" :class="ui.button" @click="act('not_junk')">{{ t('mark_not_junk') }}</button>
-            <button type="button" :class="ui.dangerButton" @click="remove">{{ t('delete') }}</button>
-            <button type="button" :class="ui.button" @click="act('unread')">{{ t('mark_unread') }}</button>
-            <button type="button" :class="ui.button" @click="act(message.is_flagged ? 'unflag' : 'flag')">
-                {{ message.is_flagged ? t('unflag') : t('flag') }}
-            </button>
-            <select v-model="moveTarget" :class="ui.select" :aria-label="t('move_placeholder')" @change="move">
-                <option value="">{{ t('move_placeholder') }}</option>
-                <option v-for="folder in folders" :key="folder.id" :value="folder.id">{{ "\u00a0".repeat(folder.depth * 2) }}{{ folder.label }}</option>
-            </select>
-        </template>
-        <button v-if="contactUrl" type="button" :class="ui.button" @click="addContact">{{ t('add_contact') }}</button>
+        <div v-if="composeUrl" :class="[ui.toolbar, 'min-w-0']" data-mailbox-action-group="reply">
+            <Link :href="replyUrl('reply')" :class="ui.primaryButton" data-action="reply">
+                <MailboxIcon name="reply" />
+                {{ t('reply') }}
+            </Link>
+            <Link :href="replyUrl('reply_all')" :class="ui.button" data-action="reply_all">
+                <MailboxIcon name="reply-all" />
+                {{ t('reply_all') }}
+            </Link>
+            <Link :href="replyUrl('forward')" :class="ui.button" data-action="forward">
+                <MailboxIcon name="forward" />
+                {{ t('forward') }}
+            </Link>
+        </div>
+        <div :class="[ui.toolbar, 'ml-auto min-w-0']" data-mailbox-action-group="organise">
+            <template v-if="actionsUrl">
+                <button type="button" :class="ui.button" data-action="archive" @click="archive">
+                    <MailboxIcon name="archive" />
+                    {{ t('archive') }}
+                </button>
+                <button type="button" :class="ui.button" data-action="unread" @click="act('unread')">
+                    <MailboxIcon name="mail" />
+                    {{ t('mark_unread') }}
+                </button>
+                <button type="button" :class="ui.button" data-action="flag" @click="toggleFlag">
+                    <MailboxIcon :name="flagIcon" />
+                    {{ flagLabel }}
+                </button>
+                <label class="inline-flex min-w-0 max-w-full items-center gap-1.5 text-gray-500 dark:text-gray-400">
+                    <MailboxIcon name="folder-input" />
+                    <select v-model="moveTarget" :class="[ui.select, 'min-w-0 max-w-full']" :aria-label="t('move_placeholder')" data-action="move" @change="move">
+                        <option value="">{{ t('move_placeholder') }}</option>
+                        <option v-for="folder in folders" :key="folder.id" :value="folder.id">{{ "\u00a0".repeat(folder.depth * 2) }}{{ folder.label }}</option>
+                    </select>
+                </label>
+                <button v-if="junkAction" type="button" :class="ui.button" :data-action="junkAction" @click="act(junkAction)">
+                    <MailboxIcon :name="junkIcon(junkAction)" />
+                    {{ t(junkLabel(junkAction)) }}
+                </button>
+                <button v-if="spamSuggested && junkAction === 'junk'" type="button" :class="ui.button" data-action="not_junk" @click="act('not_junk')">
+                    <MailboxIcon name="shield-check" />
+                    {{ t('mark_not_junk') }}
+                </button>
+                <button type="button" :class="ui.dangerButton" data-action="delete" @click="remove">
+                    <MailboxIcon name="trash-2" />
+                    {{ t('delete') }}
+                </button>
+            </template>
+            <slot />
+            <OverflowMenu :items="toolbarMenu" />
+        </div>
     </div>
 </template>

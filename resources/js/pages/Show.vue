@@ -5,9 +5,9 @@ import AttachmentActionDialog from '@mailbox/components/AttachmentActionDialog.v
 import AttachmentButton from '@mailbox/components/AttachmentButton.vue'
 import AttachmentPreview from '@mailbox/components/AttachmentPreview.vue'
 import FolderList from '@mailbox/components/FolderList.vue'
+import MailboxIcon from '@mailbox/components/MailboxIcon.vue'
 import MessageActions from '@mailbox/components/MessageActions.vue'
 import MessageFrame from '@mailbox/components/MessageFrame.vue'
-import NotificationToggle from '@mailbox/components/NotificationToggle.vue'
 import OverflowMenu from '@mailbox/components/OverflowMenu.vue'
 import { useMessageHotkeys } from '@mailbox/hotkeys'
 import { useMailboxMenu, type MailboxMenuItem } from '@mailbox/menu'
@@ -80,8 +80,8 @@ function releaseOutside(): void {
     inerted = []
 }
 
-async function openFullscreen(event: MouseEvent): Promise<void> {
-    opener = event.currentTarget as HTMLElement
+async function openFullscreen(): Promise<void> {
+    opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
     fullscreen.value = true
     document.body.style.overflow = 'hidden'
 
@@ -129,19 +129,35 @@ const topMenu = computed((): MailboxMenuItem[] => {
     const items: MailboxMenuItem[] = []
 
     if (props.previousUrl) {
-        items.push({ key: 'previous', label: t('previous_message'), href: props.previousUrl })
+        items.push({ key: 'previous', label: t('previous_message'), icon: 'chevron-left', href: props.previousUrl })
     }
 
     if (props.nextUrl) {
-        items.push({ key: 'next', label: t('next_message'), href: props.nextUrl })
+        items.push({ key: 'next', label: t('next_message'), icon: 'chevron-right', href: props.nextUrl })
     }
 
-    if (notifications.state.value !== 'unavailable') {
-        items.push({ key: 'notifications', label: notifications.label.value, disabled: notifications.state.value === 'blocked', onSelect: notifications.toggle })
-    }
-
-    return [...items, ...hostMenu()]
+    return [...items, ...notificationItems(), ...hostMenu()]
 })
+
+const toolbarMenu = computed((): MailboxMenuItem[] => [
+    { key: 'fullscreen', label: t('open_fullscreen'), icon: 'maximize-2', onSelect: openFullscreen },
+    ...notificationItems(),
+])
+
+function notificationItems(): MailboxMenuItem[] {
+    if (notifications.state.value === 'unavailable') {
+        return []
+    }
+
+    return [{
+        key: 'notifications',
+        label: notifications.label.value,
+        title: notifications.hint.value,
+        icon: notifications.state.value === 'on' ? 'bell-off' : 'bell',
+        disabled: notifications.state.value === 'blocked',
+        onSelect: notifications.toggle,
+    }]
+}
 
 const MOBILE_QUERY = '(width < 48rem)'
 
@@ -219,38 +235,47 @@ function addresses(list: MailAddress[] | null): string {
                 <OverflowMenu :items="topMenu" />
             </div>
 
-            <div :class="[ui.toolbar, 'max-md:hidden']">
-                <Link :href="backUrl" :class="ui.button">{{ t('back') }}</Link>
-                <Link
-                    v-if="previousUrl"
-                    :href="previousUrl"
-                    :class="ui.button"
-                    :title="t('previous_message_hint')"
-                    aria-keyshortcuts="K"
-                >{{ t('previous_message') }}</Link>
-                <button v-else type="button" :class="ui.button" disabled>{{ t('previous_message') }}</button>
-                <Link
-                    v-if="nextUrl"
-                    :href="nextUrl"
-                    :class="ui.button"
-                    :title="t('next_message_hint')"
-                    aria-keyshortcuts="J"
-                >{{ t('next_message') }}</Link>
-                <button v-else type="button" :class="ui.button" disabled>{{ t('next_message') }}</button>
+            <div class="flex flex-wrap items-center gap-x-6 gap-y-2 max-md:hidden" data-mailbox-toolbar>
+                <div :class="ui.toolbar" data-mailbox-action-group="navigation">
+                    <Link :href="backUrl" :class="ui.button" data-action="back">
+                        <MailboxIcon name="arrow-left" />
+                        {{ t('back') }}
+                    </Link>
+                    <Link
+                        v-if="previousUrl"
+                        :href="previousUrl"
+                        :class="ui.button"
+                        :aria-label="t('previous_message')"
+                        :title="t('previous_message_hint')"
+                        aria-keyshortcuts="K"
+                        data-action="previous"
+                    ><MailboxIcon name="chevron-left" /></Link>
+                    <button v-else type="button" :class="ui.button" :aria-label="t('previous_message')" :title="t('previous_message')" disabled><MailboxIcon name="chevron-left" /></button>
+                    <Link
+                        v-if="nextUrl"
+                        :href="nextUrl"
+                        :class="ui.button"
+                        :aria-label="t('next_message')"
+                        :title="t('next_message_hint')"
+                        aria-keyshortcuts="J"
+                        data-action="next"
+                    ><MailboxIcon name="chevron-right" /></Link>
+                    <button v-else type="button" :class="ui.button" :aria-label="t('next_message')" :title="t('next_message')" disabled><MailboxIcon name="chevron-right" /></button>
+                </div>
                 <MessageActions
                     :actions-url="actionsUrl"
                     :compose-url="composeUrl"
                     :confirm-delete="confirmDelete"
                     :contact-url="contactUrl"
                     :conversation-count="conversation?.length ?? 0"
+                    :extra-items="toolbarMenu"
                     :folder-role="folderRole"
                     :folders="folders"
                     :message="message"
                     :spam-suggested="spamSuggested"
-                />
-                <slot v-if="!mobile" name="actions" />
-                <button type="button" :class="ui.button" @click="openFullscreen">{{ t('open_fullscreen') }}</button>
-                <NotificationToggle :mailbox-id="mailbox.id" />
+                >
+                    <slot v-if="!mobile" name="actions" />
+                </MessageActions>
             </div>
 
             <nav v-if="conversation?.length" :class="[ui.panel, 'p-0 max-md:order-last']" :aria-label="t('conversation')">
@@ -380,7 +405,7 @@ function addresses(list: MailAddress[] | null): string {
                         <h2 class="min-w-0 truncate text-lg font-semibold">{{ message.subject ?? t('no_subject') }}</h2>
                         <button type="button" :class="ui.button" @click="closeFullscreen">{{ t('close') }}</button>
                     </div>
-                    <div :class="ui.toolbar">
+                    <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
                         <MessageActions
                             :actions-url="actionsUrl"
                             :compose-url="composeUrl"
@@ -391,8 +416,9 @@ function addresses(list: MailAddress[] | null): string {
                             :folders="folders"
                             :message="message"
                             :spam-suggested="spamSuggested"
-                        />
-                        <slot name="actions" />
+                        >
+                            <slot name="actions" />
+                        </MessageActions>
                     </div>
                     <MessageFrame :html="html" :image-origin="imageOrigin" :remote-images="remoteImages" fill @escape="closeFullscreen" />
                 </div>
