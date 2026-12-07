@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 return [
     'access_open' => 'Open modus: iedereen met een account heeft Lezen en werken op elke actieve mailbox. Toegangsregels hieronder hebben geen effect.',
+    'bulk_mark_junk' => 'Spam',
+    'bulk_mark_read' => 'Gelezen',
+    'bulk_mark_unread' => 'Ongelezen',
+    'bulk_move' => 'Verplaatsen',
     'cancel_selection' => 'Klaar',
     'close' => 'Sluiten',
     'conversation' => 'Gesprek',

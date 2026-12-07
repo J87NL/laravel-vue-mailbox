@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 return [
     'access_open' => 'Open mode: everyone with an account has Read and work on every active mailbox. The access rules below have no effect.',
+    'bulk_mark_junk' => 'Spam',
+    'bulk_mark_read' => 'Read',
+    'bulk_mark_unread' => 'Unread',
+    'bulk_move' => 'Move',
     'cancel_selection' => 'Done',
     'close' => 'Close',
     'conversation' => 'Conversation',

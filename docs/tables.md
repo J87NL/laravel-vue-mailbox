@@ -55,11 +55,11 @@ Viewing needs `accessMailbox`. With `workInMailbox` the table has these bulk act
 |---|---|
 | Archive | core `ArchiveMessages` |
 | Delete | core `DeleteMessages`, with a confirmation only when the mailbox has `confirm_delete` on |
-| Mark as read | core `MarkMessages::read()` |
-| Mark as unread | core `MarkMessages::unread()` |
-| Move to folder | core `MoveMessages`, with a choice of the other selectable folders of the mailbox |
-| Mark as spam | core `MarkJunk::junk()`; not in the junk, sent and drafts folders |
-| Not spam | core `MarkJunk::notJunk()`; in the junk folder on every selected message, and in the inbox only when the mailbox's `spam_filter_mode` is not `off`, on the selected messages the spam filter suggested (others are left alone; a selection without one does not call the core at all) |
+| Read ("Gelezen") | core `MarkMessages::read()` |
+| Unread ("Ongelezen") | core `MarkMessages::unread()` |
+| Move ("Verplaatsen") | core `MoveMessages`, with a choice of the other selectable folders of the mailbox |
+| Spam | core `MarkJunk::junk()`; not in the junk, sent and drafts folders |
+| Not spam | core `MarkJunk::notJunk()`; in the junk folder on every selected message, and in the inbox only while the "Spam" filter is on "Voorstellen" and the mailbox's `spam_filter_mode` is not `off`, on the selected messages the spam filter suggested (others are left alone; a selection without one does not call the core at all) |
 
 Bulk actions only touch messages of the table's folder. Every action is a button with an icon on the bulk actions bar
 (`button: true`), disabled until a message is selected, with "Selectie wissen" next to them. On a phone or another
@@ -71,8 +71,8 @@ conversations with at least one unseen message. Readers have no bulk actions and
 On the left of the bar the count, such as "1 bericht geselecteerd" (`selectionNoun()` with `selected_message` and
 `selected_messages`), with "Selecteer ongelezen" and "Selectie wissen" below it. On the right, aligned to the top, the
 action buttons, which wrap onto a next row inside the bar when space runs out. The icons are Lucide names the table builder resolves like row action icons: `archive`
-(Archiveren), `trash` (Verwijderen), `mail-open` (Markeren als gelezen), `mail` (Markeren als ongelezen), `folder-input`
-(Verplaatsen naar map), `shield-alert` (Markeer als spam), `shield-check` (Geen spam) and `list-checks` (Selecteer
+(Archiveren), `trash` (Verwijderen), `mail-open` (Gelezen), `mail` (Ongelezen), `folder-input`
+(Verplaatsen), `shield-alert` (Spam), `shield-check` (Geen spam) and `list-checks` (Selecteer
 ongelezen). `Index.vue` passes the table builder's `DEFAULT_ROW_ACTION_ICONS`, which holds all of them, as
 `rowActionIcons`. Those win over icons of the same name the app registered with `registerRowActionIcons()`, on this
 table only.
