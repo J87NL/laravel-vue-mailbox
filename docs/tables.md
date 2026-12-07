@@ -59,7 +59,7 @@ Viewing needs `accessMailbox`. With `workInMailbox` the table has these bulk act
 | Unread ("Ongelezen") | core `MarkMessages::unread()` |
 | Move ("Verplaatsen") | core `MoveMessages`, with a choice of the other selectable folders of the mailbox |
 | Spam | core `MarkJunk::junk()`; not in the junk, sent and drafts folders |
-| Not spam | core `MarkJunk::notJunk()`; in the junk folder on every selected message, and in the inbox only when the mailbox's `spam_filter_mode` is not `off`, on the selected messages the spam filter suggested (others are left alone; a selection without one does not call the core at all) |
+| Not spam | core `MarkJunk::notJunk()`; in the junk folder on every selected message, and in the inbox only while the "Spam" filter is on "Voorstellen" and the mailbox's `spam_filter_mode` is not `off`, on the selected messages the spam filter suggested (others are left alone; a selection without one does not call the core at all) |
 
 Bulk actions only touch messages of the table's folder. Every action is a button with an icon on the bulk actions bar
 (`button: true`), disabled until a message is selected, with "Selectie wissen" next to them. On a phone or another

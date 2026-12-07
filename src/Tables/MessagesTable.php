@@ -211,7 +211,7 @@ final class MessagesTable extends MailboxTable
 
         $table->bulkAction(__('vue-mailbox::mailbox.bulk_mark_junk'), before: fn (array $ids): int => app(MarkJunk::class)->junk($mailbox, $this->messages($ids), auth()->user()), button: true, icon: 'shield-alert');
 
-        if ($this->folder->role !== FolderRole::Inbox || ! $mailbox->spamFilterMode()->isActive()) {
+        if ($this->folder->role !== FolderRole::Inbox || ! $mailbox->spamFilterMode()->isActive() || ! $this->showsSuggestedSpam()) {
             return;
         }
 
@@ -290,6 +290,13 @@ final class MessagesTable extends MailboxTable
             })
             ->with('folder')
             ->get();
+    }
+
+    private function showsSuggestedSpam(): bool
+    {
+        $filters = request()->query(sprintf('%s_filter', self::NAME));
+
+        return is_array($filters) && ($filters['spam_status'] ?? null) === SpamStatus::Suggested->value;
     }
 
     private function filtering(): bool

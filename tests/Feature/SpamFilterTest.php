@@ -166,8 +166,13 @@ it('only releases the suggested messages of a not spam bulk action', function ()
     $plain = storedMessage($inbox, 2, ['from_email' => 'stranger@example.org']);
     $this->actingAs(member($mailbox, AccessLevel::Write));
 
+    expect(collect(MessagesTable::build($inbox)->toArray()['bulkActions'])->pluck('label')->all())->not->toContain('Not spam');
+
+    $suggestedFilter = [sprintf('%s_filter', MessagesTable::NAME) => ['spam_status' => SpamStatus::Suggested->value]];
+    request()->query->add($suggestedFilter);
     $bulkActions = collect(MessagesTable::build($inbox)->toArray()['bulkActions'] ?? [])->pluck('label')->all();
     $url = SignedTableUrl::make('table.bulk-action', MessagesTable::class, ['folder' => $inbox->id, 'grouped' => true], [
+        ...$suggestedFilter,
         'action' => base64_encode((string) array_search('Not spam', $bulkActions, true)),
     ]);
 
