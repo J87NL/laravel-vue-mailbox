@@ -187,36 +187,36 @@ it('switches to a list of tiles below the md breakpoint with a short date per ro
         ->and($table['data'][0]['sent_at'])->toBe('17:45');
 });
 
-it('shows every message action as a button on the bulk actions bar', function (FolderRole $role, array $labels): void {
+it('shows every message action as a button with an icon on the bulk actions bar', function (FolderRole $role, array $icons): void {
     $mailbox = mailbox();
     $folder = folder($mailbox, $role === FolderRole::Inbox ? 'INBOX' : $role->name, $role);
     $this->actingAs(member($mailbox, AccessLevel::Write));
 
     $actions = collect(json_decode(json_encode(MessagesTable::build($folder)->toArray()['bulkActions']), true));
 
-    expect($actions->pluck('label')->all())->toBe($labels)
+    expect($actions->pluck('icon', 'label')->all())->toBe($icons)
         ->and($actions->pluck('button')->unique()->all())->toBe([true]);
 })->with([
     'inbox' => [
         FolderRole::Inbox,
         [
-            'Archive',
-            'Delete',
-            'Mark as read',
-            'Mark as unread',
-            'Move to folder',
-            'Mark as spam',
+            'Archive' => 'archive',
+            'Delete' => 'trash',
+            'Mark as read' => 'mail-open',
+            'Mark as unread' => 'mail',
+            'Move to folder' => 'folder-input',
+            'Mark as spam' => 'shield-alert',
         ],
     ],
     'junk' => [
         FolderRole::Junk,
         [
-            'Archive',
-            'Delete',
-            'Mark as read',
-            'Mark as unread',
-            'Move to folder',
-            'Not spam',
+            'Archive' => 'archive',
+            'Delete' => 'trash',
+            'Mark as read' => 'mail-open',
+            'Mark as unread' => 'mail',
+            'Move to folder' => 'folder-input',
+            'Not spam' => 'shield-check',
         ],
     ],
 ]);
@@ -235,6 +235,7 @@ it('offers writers a preset that selects the unread messages', function (): void
         [
             'key' => '0',
             'label' => 'Select all unread',
+            'icon' => 'list-checks',
         ],
     ])
         ->and($presets)->toBe([
