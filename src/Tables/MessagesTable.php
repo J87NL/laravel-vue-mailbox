@@ -294,22 +294,24 @@ final class MessagesTable extends MailboxTable
 
     private function showsSuggestedSpam(): bool
     {
-        $filters = request()->query(sprintf('%s_filter', self::NAME));
-
-        return is_array($filters) && ($filters['spam_status'] ?? null) === SpamStatus::Suggested->value;
+        return ($this->activeFilters()['spam_status'] ?? null) === SpamStatus::Suggested->value;
     }
 
     private function filtering(): bool
     {
-        $filters = request()->query(sprintf('%s_filter', self::NAME));
-
-        if (! is_array($filters)) {
-            return false;
-        }
-
-        return collect($filters)
+        return collect($this->activeFilters())
             ->flatten()
             ->contains(fn (mixed $value): bool => is_scalar($value) && trim((string) $value) !== '');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function activeFilters(): array
+    {
+        $filters = request()->query(sprintf('%s_filter', self::NAME));
+
+        return is_array($filters) ? $filters : [];
     }
 
     private function conversations(): bool
