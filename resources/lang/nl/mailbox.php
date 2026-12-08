@@ -60,6 +60,8 @@ return [
     'selected_message' => 'bericht',
     'selected_messages' => 'berichten',
     'send_failed' => 'Bericht niet verzonden. De mailserver gaf: :error',
+    'signature_remove' => 'Handtekening weghalen',
+    'signature_restore' => 'Handtekening terugzetten',
     'spam_allowlist' => 'Vertrouwde afzenders',
     'spam_allowlist_add' => 'Toevoegen',
     'spam_allowlist_added' => 'Afzender toegevoegd aan de vertrouwde afzenders.',

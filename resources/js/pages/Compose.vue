@@ -31,6 +31,10 @@ const insertingTemplate = ref(false)
 
 const templateFailed = ref(false)
 
+const removedSignature = ref<{ html: string; nodesAfter: number } | null>(null)
+
+const SIGNATURE_SELECTOR = ':scope > div.mailbox-signature'
+
 const EMPTY_FIRST_PARAGRAPH = /^\s*<p>(?:\s|&nbsp;|<br\s*\/?>)*<\/p>/
 
 function firstRecipient(value: unknown): string | null {
@@ -50,6 +54,64 @@ function withTemplate(template: string, body: string): string {
     }
 
     return `${template}${body}`
+}
+
+function parseBody(): HTMLElement {
+    return new DOMParser().parseFromString(String(composer.value?.form?.body ?? ''), 'text/html').body
+}
+
+function topLevelSignature(body: HTMLElement): Element | null {
+    return body.querySelector(SIGNATURE_SELECTOR)
+}
+
+const hasSignature = computed(() => {
+    const body = String(composer.value?.form?.body ?? '')
+
+    return body.includes('mailbox-signature') && topLevelSignature(parseBody()) !== null
+})
+
+const canRemoveSignature = computed(() => removedSignature.value === null && hasSignature.value)
+
+function removeSignature(): void {
+    const form = composer.value?.form
+    const body = parseBody()
+    const signature = topLevelSignature(body)
+
+    if (!form || !signature || removedSignature.value) {
+        return
+    }
+
+    const index = Array.from(body.children).indexOf(signature)
+
+    removedSignature.value = {
+        html: signature.outerHTML,
+        nodesAfter: Math.max(body.children.length - index - 1, 0),
+    }
+
+    signature.remove()
+    form.body = body.innerHTML
+}
+
+function restoreSignature(): void {
+    const form = composer.value?.form
+    const removed = removedSignature.value
+
+    if (!form || !removed) {
+        return
+    }
+
+    const body = parseBody()
+    const position = Math.max(body.children.length - removed.nodesAfter, 0)
+    const before = body.children.item(position)
+
+    if (before) {
+        before.insertAdjacentHTML('beforebegin', removed.html)
+    } else {
+        body.insertAdjacentHTML('beforeend', removed.html)
+    }
+
+    form.body = body.innerHTML
+    removedSignature.value = null
 }
 
 async function insertTemplate(): Promise<void> {
@@ -132,6 +194,12 @@ async function insertTemplate(): Promise<void> {
                         <option value="">{{ t('choose_template') }}</option>
                         <option v-for="template in templates" :key="template.id" :value="template.id">{{ template.name }}</option>
                     </select>
+                    <button v-if="canRemoveSignature" type="button" :class="ui.button" data-testid="mailbox-remove-signature" @click="removeSignature">
+                        {{ t('signature_remove') }}
+                    </button>
+                    <button v-else-if="removedSignature" type="button" :class="ui.button" data-testid="mailbox-restore-signature" @click="restoreSignature">
+                        {{ t('signature_restore') }}
+                    </button>
                     <Link :href="backUrl" :class="ui.button">{{ t('cancel') }}</Link>
                 </div>
             </div>

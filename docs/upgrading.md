@@ -3,6 +3,14 @@
 Run `composer update j87nl/laravel-vue-mailbox` and read the section for every version you skip. The
 [changelog](https://github.com/J87NL/laravel-vue-mailbox/blob/main/CHANGELOG.md) lists every change.
 
+## From 0.24 to 0.25: remove the signature from one message
+
+- Rebuild the frontend (`npm run build`). Nothing to publish or migrate.
+- The compose page has a "Handtekening weghalen" button that takes the signature out of the body and can put it back.
+  New translations `signature_remove` and `signature_restore`. See
+  [Removing the signature](pages/compose.md#removing-the-signature).
+- An app with a copied `Compose.vue` keeps the old page. Copy it again to get the button.
+
 ## From 0.23 to 0.24: move a whole conversation
 
 - Rebuild the frontend (`npm run build`). Nothing to publish or migrate.
