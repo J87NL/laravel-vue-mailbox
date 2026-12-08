@@ -3,6 +3,15 @@
 Run `composer update j87nl/laravel-vue-mailbox` and read the section for every version you skip. The
 [changelog](https://github.com/J87NL/laravel-vue-mailbox/blob/main/CHANGELOG.md) lists every change.
 
+## From 0.23 to 0.24: move a whole conversation
+
+- Rebuild the frontend (`npm run build`). Nothing to publish or migrate.
+- Move in the message view of a conversation with more than one message asks "Alleen dit bericht" or "Hele
+  conversatie" through the host's `mailboxChoice`, like Delete. See [Choices](frontend/components.md#choices).
+- The new action `move_conversation` runs on the existing `mailbox.messages.actions` route. See
+  [Message actions](pages/folders.md#message-actions).
+- An app with a copied `MessageActions.vue` keeps moving only the open message. Copy it again to get the choice.
+
 ## From 0.22 to 0.23: grouped message toolbar with icons
 
 - Rebuild the frontend (`npm run build`). Nothing to publish or migrate.

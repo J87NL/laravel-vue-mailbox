@@ -6,21 +6,8 @@ use Illuminate\Support\Facades\Bus;
 use J87NL\Mailbox\Enums\AccessLevel;
 use J87NL\Mailbox\Enums\FolderRole;
 use J87NL\Mailbox\Models\Mailbox;
-use J87NL\Mailbox\Models\MailboxFolder;
 use J87NL\Mailbox\Models\MailboxMessage;
 use J87NL\Mailbox\Testing\RecordingFolder;
-
-/**
- * @param  array<string, mixed>  $attributes
- */
-function threaded(MailboxFolder $folder, int $uid, array $attributes = []): MailboxMessage
-{
-    return storedMessage($folder, $uid, [
-        'message_id' => sprintf('%s-%d@example.org', strtolower($folder->path), $uid),
-        'thread_key' => 'root@example.org',
-        ...$attributes,
-    ]);
-}
 
 /**
  * @return array<string, array<int, array<string, mixed>>>

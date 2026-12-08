@@ -70,7 +70,7 @@ toolbar and the full-screen view share it. A copied page uses `useOpenNextAfterA
 | `composeUrl` | `string \| null` | Compose URL, `null` without `workInMailbox` |
 | `confirmDelete` | `boolean` | The mailbox's `confirm_delete`: Delete asks for confirmation first, unless the conversation lists more than one message and the host provides `mailboxChoice` |
 | `contactUrl` | `string \| null` | "Add to address book" URL, `null` without `workInMailbox` or without a sender address |
-| `conversation` | `ConversationEntry[]` | The messages of the conversation, oldest first, see below; empty when the conversation view is off or the message is alone. With more than one entry Delete asks this message or the whole conversation |
+| `conversation` | `ConversationEntry[]` | The messages of the conversation, oldest first, see below; empty when the conversation view is off or the message is alone. With more than one entry Delete and Move ask this message or the whole conversation |
 | `folderRole` | `string` | Role of the message's folder (`inbox`, `junk`, …), picks the spam button |
 | `folders` | `MailboxFolder[]` | Folder list, see [Folders and message list](folders.md#folder-list) |
 | `hasRemoteImages` | `boolean` | The HTML references remote images that are blocked |
@@ -224,7 +224,8 @@ The default page offers, depending on the URLs it gets:
 
 - Reply, Reply all and Forward, linking to `composeUrl` with `?reply={id}&mode=reply|reply_all|forward`. See
   [Compose, reply and forward](compose.md).
-- Archive, Mark unread, Flag or Unflag, a "Move to" select, "Markeer als spam" (or "Geen spam" in the junk folder,
+- Archive, Mark unread, Flag or Unflag, a "Move to" select (when `conversation` lists more than one message it asks
+  "Alleen dit bericht" or "Hele conversatie" first, through the host's `mailboxChoice`), "Markeer als spam" (or "Geen spam" in the junk folder,
   none in Sent and Drafts), "Geen spam" next to "Markeer als spam" when `spamSuggested` is true, and Delete (with a
   confirmation only when `confirmDelete` is true; when `conversation` lists more than one message it asks "Alleen dit
   bericht" or "Hele conversatie" instead, through the host's `mailboxChoice`, see

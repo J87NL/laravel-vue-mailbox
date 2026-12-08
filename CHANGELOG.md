@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.24.0 - 2026-12-08
+- Move a whole conversation: `mailbox.messages.actions` accepts `move_conversation` with the id of one message and a `folder_id` (any other selection answers `422`). The server looks up the conversation itself, across folders and without the limit of 50 of the message page, with the same All Mail rule as `delete_conversation`. It moves the open message and every message of the conversation outside the trash, junk and drafts folders to the target, Sent included, and skips the messages already there. Same `workInMailbox` gate as `move`. New method `ConversationMessages::toMove()`. See `docs/pages/folders.md#message-actions`.
+- Move in the message view asks "Alleen dit bericht", "Hele conversatie" or "Annuleren" when the conversation lists more than one message, through the host's `mailboxChoice`. Cancel resets the move select. Without `mailboxChoice` it moves only the open message, as before. New translations `move_conversation_title`, `move_this_message` and `move_whole_conversation` (nl and en). See `docs/frontend/components.md#choices`.
+- Rebuild the frontend (`npm run build`). See `docs/upgrading.md`.
+
 ## 0.23.1 - 2026-12-07
 - Message list: the bulk action buttons have short labels, so they fit on one row next to the count: Gelezen, Ongelezen, Verplaatsen and Spam (en: Read, Unread, Move, Spam). New translations `bulk_mark_read`, `bulk_mark_unread`, `bulk_move` and `bulk_mark_junk`. The message view keeps its own labels.
 - In the inbox "Geen spam" only shows while the "Spam" filter is on "Voorstellen", where the suggested messages are listed. Elsewhere in the inbox only "Spam" shows.

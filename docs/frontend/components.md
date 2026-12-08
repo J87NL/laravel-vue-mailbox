@@ -107,7 +107,8 @@ it sends `html`. See [Message view](../pages/messages.md#the-message-frame).
 ## MessageActions
 
 The reply, reply all, forward, archive, delete (with a confirmation through `confirm`, or the choice between this message and the
-whole conversation through `mailboxChoice`, see [Choices](#choices)), mark unread, flag and move
+whole conversation through `mailboxChoice`, see [Choices](#choices)), mark unread, flag and move (with the same
+choice for a conversation)
 controls, and "Add to address book", each with an icon. It renders only the controls whose URL it gets, inside a
 `display: contents` wrapper with two groups, so they lay out as items of your toolbar: the replying group
 (`data-mailbox-action-group="reply"`) and the organising group (`data-mailbox-action-group="organise"`, pushed right
@@ -123,7 +124,7 @@ message, the other actions go to the folder.
 | `folders` | `MailboxFolder[]` | The `folders` prop, for the move select |
 | `message` | `{ id: number; is_flagged: boolean }` | The `message` prop |
 | `confirmDelete` | `boolean` | The `confirmDelete` prop |
-| `conversationCount` | `number` | The number of entries in the `conversation` prop: above 1, Delete asks this message or the whole conversation |
+| `conversationCount` | `number` | The number of entries in the `conversation` prop: above 1, Delete and Move ask this message or the whole conversation |
 | `folderRole` | `MailboxFolder['role']` | The `folderRole` prop, picks "Markeer als spam" or "Geen spam" |
 | `spamSuggested` | `boolean` | The `spamSuggested` prop: also offers "Geen spam" on a suggested message in the inbox |
 | `variant` | `'toolbar' \| 'bar'` | `toolbar` (default): every control as above. `bar`: the compact bottom bar of the phone layout, with Reply, Forward, Archive and Delete as icon buttons and the other actions in an `OverflowMenu` |
@@ -249,8 +250,8 @@ uses the same key, so one provide serves both.
 
 ## Choices
 
-Delete in the message view of a message whose conversation lists more than one message asks "Alleen dit bericht",
-"Hele conversatie" or "Annuleren" through `useMailboxChoice()` from `@mailbox/choice`. It injects the function your app
+Delete and Move in the message view of a message whose conversation lists more than one message ask "Alleen dit
+bericht", "Hele conversatie" or "Annuleren" through `useMailboxChoice()` from `@mailbox/choice`. It injects the function your app
 provides under the key `mailboxChoice` (`MAILBOX_CHOICE`). This is a choice, not a confirmation, so it is asked also when
 the mailbox has "Bevestigen bij verwijderen" off. The function gets a title and the choices, and resolves to the `value`
 of the chosen one, or `null` when the user closes the dialog:
@@ -263,10 +264,12 @@ app.provide('mailboxChoice', (options: MailboxChoiceOptions): Promise<string | n
 
 `options` is `{ title: string, choices: { value: string, label: string, destructive?: boolean }[] }`. Show one button
 per choice in the given order and style a `destructive` one as a danger button. The last choice is the cancel button
-(value `cancel`); any value other than `delete` or `delete_conversation`, and `null`, does nothing. "Hele conversatie"
-posts `delete_conversation`, see [Message actions](../pages/folders.md#message-actions).
+(value `cancel`); for Delete any value other than `delete` or `delete_conversation`, and `null`, does nothing. "Hele
+conversatie" posts `delete_conversation`. Move asks with the title "Wat wil je verplaatsen?", posts `move` or
+`move_conversation` with the chosen folder, and on any other value resets the move select. See
+[Message actions](../pages/folders.md#message-actions).
 
-Without a provided function the message view deletes only the open message, as before: with a confirmation through
+Without a provided function the message view deletes and moves only the open message, as before: with a confirmation through
 `confirm` when `confirmDelete` is true. Like the `confirm` dialog, the choice dialog needs a z-index above `40` to show
 on top of the full-screen message.
 
