@@ -213,9 +213,9 @@ core action, see [message actions](https://github.com/J87NL/laravel-mailbox/blob
 
 | Field | Rules |
 |---|---|
-| `action` | required, one of `archive`, `delete`, `delete_conversation`, `flag`, `junk`, `move`, `not_junk`, `read`, `unflag`, `unread` |
+| `action` | required, one of `archive`, `delete`, `delete_conversation`, `flag`, `junk`, `move`, `move_conversation`, `not_junk`, `read`, `unflag`, `unread` |
 | `ids` | required array of message ids, at most 500 |
-| `folder_id` | required when `action` is `move`, a folder of the same mailbox |
+| `folder_id` | required when `action` is `move` or `move_conversation`, a folder of the same mailbox |
 | `open_next` | optional boolean, only used by `archive` of a single message, see below |
 
 Ids of messages in other mailboxes are ignored. A `folder_id` of another mailbox answers `404`.
@@ -227,6 +227,13 @@ its limit of 50. Outside the trash every message of the conversation that is not
 from Sent or Archive, and messages already in the trash stay there. On a message in the trash it permanently deletes
 only the messages of the conversation that are in the trash. Without the conversation view, or for a message without a
 conversation key, it deletes only that message. Both go through the core `DeleteMessages`.
+
+`move_conversation` moves the conversation of one message to `folder_id`: `ids` holds exactly that message, anything
+else answers `422`. The server looks up the conversation the same way as `delete_conversation`, across folders and
+without the limit of 50. It moves the open message and every message of the conversation outside the trash, junk and
+drafts folders, also from Sent, and leaves the messages already in the target folder alone. Without the conversation
+view, or for a message without a conversation key, it moves only that message. It goes through the core
+`MoveMessages`.
 
 `junk` ("Markeer als spam") and `not_junk` ("Geen spam") call the core `MarkJunk`: `junk` sets the IMAP keyword
 `$Junk` and moves the messages to the junk folder, `not_junk` sets `$NotJunk` and moves them to the inbox. Both are
