@@ -73,6 +73,18 @@ function storedMessage(MailboxFolder $folder, int $uid, array $attributes = []):
 /**
  * @param  array<string, mixed>  $attributes
  */
+function threaded(MailboxFolder $folder, int $uid, array $attributes = []): MailboxMessage
+{
+    return storedMessage($folder, $uid, [
+        'message_id' => sprintf('%s-%d@example.org', strtolower($folder->path), $uid),
+        'thread_key' => 'root@example.org',
+        ...$attributes,
+    ]);
+}
+
+/**
+ * @param  array<string, mixed>  $attributes
+ */
 function user(array $attributes = []): User
 {
     return User::query()

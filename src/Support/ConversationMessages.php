@@ -71,6 +71,22 @@ class ConversationMessages
     }
 
     /**
+     * @return Collection<int, MailboxMessage>
+     */
+    public function toMove(Mailbox $mailbox, MailboxMessage $message): Collection
+    {
+        return $this->thread($mailbox, $message)
+            ->where(fn (Builder $query): Builder => $query->whereKey($message->id)
+                ->orWhereHas('folder', fn (Builder $folder): Builder => $folder->whereNotIn('role', [
+                    FolderRole::Drafts->value,
+                    FolderRole::Junk->value,
+                    FolderRole::Trash->value,
+                ])))
+            ->with('folder')
+            ->get();
+    }
+
+    /**
      * @return Builder<MailboxMessage>
      */
     private function thread(Mailbox $mailbox, MailboxMessage $message): Builder

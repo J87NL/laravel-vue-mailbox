@@ -36,6 +36,7 @@ class MessageActionController extends Controller
                     'flag',
                     'junk',
                     'move',
+                    'move_conversation',
                     'not_junk',
                     'read',
                     'unflag',
@@ -43,7 +44,7 @@ class MessageActionController extends Controller
                 ]),
             ],
             'folder_id' => [
-                'required_if:action,move',
+                'required_if:action,move,move_conversation',
                 'nullable',
                 'integer',
             ],
@@ -66,7 +67,7 @@ class MessageActionController extends Controller
         $user = $request->user();
 
         abort_unless($this->fitsFolders($mailbox, $data['action'], $messages), 422);
-        abort_if($data['action'] === 'delete_conversation' && (count($data['ids']) !== 1 || $messages->count() !== 1), 422);
+        abort_if($this->isConversationAction($data['action']) && (count($data['ids']) !== 1 || $messages->count() !== 1), 422);
 
         $next = $this->opensNext($request, $data, $messages)
             ? app(MessageNeighbours::class)->next($mailbox, $messages->sole(), $messages->modelKeys())
@@ -80,6 +81,7 @@ class MessageActionController extends Controller
             'junk' => app(MarkJunk::class)->junk($mailbox, $messages, $user),
             'not_junk' => app(MarkJunk::class)->notJunk($mailbox, $messages, $user),
             'move' => app(MoveMessages::class)->handle($messages, $mailbox->folders()->findOrFail($data['folder_id']), $user),
+            'move_conversation' => app(MoveMessages::class)->handle(app(ConversationMessages::class)->toMove($mailbox, $messages->sole()), $mailbox->folders()->findOrFail($data['folder_id']), $user),
             'read' => app(MarkMessages::class)->read($messages, $user),
             'unflag' => app(MarkMessages::class)->unflag($messages, $user),
             'unread' => app(MarkMessages::class)->unread($messages, $user),
@@ -118,6 +120,14 @@ class MessageActionController extends Controller
             && $request->boolean('open_next')
             && count($data['ids']) === 1
             && $messages->count() === 1;
+    }
+
+    private function isConversationAction(string $action): bool
+    {
+        return in_array($action, [
+            'delete_conversation',
+            'move_conversation',
+        ], true);
     }
 
     /**
