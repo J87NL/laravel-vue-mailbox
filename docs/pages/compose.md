@@ -52,6 +52,15 @@ and the current subject as `to` and `subject`, and the core `RenderTemplate` fil
 
 Templates are managed in the mailbox settings, see [Message templates](settings.md#message-templates).
 
+## Removing the signature
+
+While the top level of the body holds a `<div class="mailbox-signature">`, the page shows a "Handtekening weghalen" button
+(`signature_remove`) next to Cancel. It removes that block from the body, for example to forward a message without the
+signature. The button then reads "Handtekening terugzetten" (`signature_restore`) and puts the same signature back at
+the place it came from, counted from the end of the body, so it lands above the quote also after more text was typed
+above it. Only the signature at the top level of the body counts: a signature inside a quoted message, for example of
+an earlier mail from this mailbox, is left alone. Nothing is stored: the choice holds for this message only.
+
 ## The form
 
 The form is the core [`ComposeForm`](https://github.com/J87NL/laravel-mailbox/blob/main/docs/forms.md#composeform); its
@@ -69,7 +78,8 @@ The prefill is built by `J87NL\VueMailbox\Support\ComposeDefaults`.
 ### Body and signature
 
 Every body starts with an empty paragraph. When the mailbox has a signature, it follows in a
-`<div class="mailbox-signature">`. A reply or forward quote comes after the signature.
+`<div class="mailbox-signature">`. A reply or forward quote comes after the signature. The user can take the signature
+out of a single message, see [Removing the signature](#removing-the-signature).
 
 ### Reply
 

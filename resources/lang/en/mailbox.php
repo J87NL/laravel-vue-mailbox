@@ -60,6 +60,8 @@ return [
     'selected_message' => 'message',
     'selected_messages' => 'messages',
     'send_failed' => 'Message not sent. The mail server replied: :error',
+    'signature_remove' => 'Remove signature',
+    'signature_restore' => 'Restore signature',
     'spam_allowlist' => 'Trusted senders',
     'spam_allowlist_add' => 'Add',
     'spam_allowlist_added' => 'Sender added to the trusted senders.',

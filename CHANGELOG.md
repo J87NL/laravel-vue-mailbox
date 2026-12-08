@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.25.0 - 2026-12-08
+- Compose: a "Handtekening weghalen" button next to Cancel removes the `<div class="mailbox-signature">` from the body in one click, for a forward or reply without the signature. It then turns into "Handtekening terugzetten", which puts the signature back above the quote, also after more text was typed. Only a signature at the top level of the body counts, so one inside a quoted message stays. The button only shows while the body holds a signature, or one was removed. New translations `signature_remove` and `signature_restore` (nl and en). See `docs/pages/compose.md#removing-the-signature`.
+- Rebuild the frontend (`npm run build`). See `docs/upgrading.md`.
+
 ## 0.24.0 - 2026-12-08
 - Move a whole conversation: `mailbox.messages.actions` accepts `move_conversation` with the id of one message and a `folder_id` (any other selection answers `422`). The server looks up the conversation itself, across folders and without the limit of 50 of the message page, with the same All Mail rule as `delete_conversation`. It moves the open message and every message of the conversation outside the trash, junk and drafts folders to the target, Sent included, and skips the messages already there. Same `workInMailbox` gate as `move`. New method `ConversationMessages::toMove()`. See `docs/pages/folders.md#message-actions`.
 - Move in the message view asks "Alleen dit bericht", "Hele conversatie" or "Annuleren" when the conversation lists more than one message, through the host's `mailboxChoice`. Cancel resets the move select. Without `mailboxChoice` it moves only the open message, as before. New translations `move_conversation_title`, `move_this_message` and `move_whole_conversation` (nl and en). See `docs/frontend/components.md#choices`.
