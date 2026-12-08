@@ -94,12 +94,38 @@ function archive(): void {
     router.post(props.actionsUrl, { action: 'archive', ids: [props.message.id], open_next: true })
 }
 
-function move(): void {
+async function moveAction(): Promise<string | null> {
+    if (!choose || (props.conversationCount ?? 0) <= 1) {
+        return 'move'
+    }
+
+    const choice = await choose({
+        title: t('move_conversation_title'),
+        choices: [
+            { value: 'move', label: t('move_this_message') },
+            { value: 'move_conversation', label: t('move_whole_conversation') },
+            { value: 'cancel', label: t('cancel') },
+        ],
+    })
+
+    return choice === 'move' || choice === 'move_conversation' ? choice : null
+}
+
+async function move(): Promise<void> {
     if (moveTarget.value === '') {
         return
     }
 
-    act('move', { folder_id: moveTarget.value })
+    const folderId = moveTarget.value
+    const action = await moveAction()
+
+    if (!action) {
+        moveTarget.value = ''
+
+        return
+    }
+
+    act(action, { folder_id: folderId })
 }
 
 function addContact(): void {
