@@ -122,7 +122,7 @@ final class SpamBlocklistTable extends MailboxTable
     {
         $label = data_get($rule->creator, config('mailbox.access.user_label', 'name'));
 
-        return is_string($label) ? $label : '';
+        return is_string($label) && $label !== '' ? $label : '—';
     }
 
     private function user(): Authenticatable
