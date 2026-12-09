@@ -15,6 +15,7 @@ use J87NL\VueMailbox\Http\Controllers\Settings\MailboxAccessController;
 use J87NL\VueMailbox\Http\Controllers\Settings\MailboxSettingsController;
 use J87NL\VueMailbox\Http\Controllers\Settings\MailboxTemplateController;
 use J87NL\VueMailbox\Http\Controllers\Settings\SpamAllowlistController;
+use J87NL\VueMailbox\Http\Controllers\Settings\SpamBlocklistController;
 use J87NL\VueMailbox\Http\Controllers\TemplateController;
 use J87NL\VueMailbox\Http\Middleware\ShareMailboxTranslations;
 use J87NL\VueMailbox\VueMailboxServiceProvider;
@@ -46,6 +47,16 @@ Route::prefix(config('vue-mailbox.routes.prefix'))
                 Route::get('/', [MailboxSettingsController::class, 'index'])->middleware('can:manageAnyMailbox')->name('index');
                 Route::get('create', [MailboxSettingsController::class, 'create'])->middleware('can:manageMailboxes')->name('create');
                 Route::post('/', [MailboxSettingsController::class, 'store'])->middleware('can:manageMailboxes')->name('store');
+                Route::prefix('spam-blocklist')
+                    ->name('spam-blocklist.')
+                    ->middleware('can:manageAnyMailbox')
+                    ->controller(SpamBlocklistController::class)
+                    ->group(function (): void {
+                        Route::get('/', 'index')->name('index');
+                        Route::post('/', 'store')->name('store');
+                        Route::put('{rule}', 'update')->whereNumber('rule')->name('update');
+                        Route::delete('{rule}', 'destroy')->whereNumber('rule')->name('destroy');
+                    });
                 Route::delete('{mailbox}', [MailboxSettingsController::class, 'destroy'])
                     ->middleware([
                         'can:manageMailboxes',
