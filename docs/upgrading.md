@@ -3,6 +3,24 @@
 Run `composer update j87nl/laravel-vue-mailbox` and read the section for every version you skip. The
 [changelog](https://github.com/J87NL/laravel-vue-mailbox/blob/main/CHANGELOG.md) lists every change.
 
+## From 0.25 to 0.26: spam blocklist
+
+- Requires `j87nl/laravel-mailbox` 0.18. Publish its migrations again and migrate, it adds `mailbox_spam_blocklist`
+  (skipped when the table already exists):
+
+  ```bash
+  php artisan vendor:publish --tag=mailbox-migrations
+  php artisan migrate
+  ```
+
+- Rebuild the frontend (`npm run build`). The mailbox list links to the new page "Blokkeerlijst spam"
+  (`mailbox.settings.spam-blocklist.index`, page key `settings_spam_blocklist`). A published config without that key
+  uses the default page. See [Spam blocklist](pages/settings.md#spam-blocklist).
+- An app with a copied `Settings/Index.vue` keeps the old page without the link. Copy it again, or add a link on the
+  new `spamBlocklistUrl` prop.
+- An app that built a blocklist page of its own on the same table can drop it, together with its override of
+  `settings_index` if that only added a link to it.
+
 ## From 0.24 to 0.25: remove the signature from one message
 
 - Rebuild the frontend (`npm run build`). Nothing to publish or migrate.
