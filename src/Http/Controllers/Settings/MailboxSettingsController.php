@@ -31,6 +31,7 @@ class MailboxSettingsController extends Controller
     {
         return Inertia::render(config('vue-mailbox.pages.settings_index'), [
             'createUrl' => Gate::allows('manageMailboxes') ? route($this->routes().'settings.create') : null,
+            'spamBlocklistUrl' => Gate::allows('manageAnyMailbox') ? route($this->routes().'settings.spam-blocklist.index') : null,
             'table' => MailboxesTable::build(),
         ]);
     }
