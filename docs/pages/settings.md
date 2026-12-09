@@ -15,6 +15,7 @@ manage (`manageMailbox`), inactive ones included.
 | Prop | Type | Description |
 |---|---|---|
 | `createUrl` | `string \| null` | "New mailbox" URL, `null` without `manageMailboxes` |
+| `spamBlocklistUrl` | `string \| null` | URL of the [spam blocklist](#spam-blocklist), `null` without `manageAnyMailbox` |
 | `table` | `TableData` | The `MailboxesTable`, see [Tables](../tables.md#mailboxestable) |
 
 ## Inactive mailboxes
@@ -158,3 +159,39 @@ Entries with a `null` `mailbox_id` apply to every mailbox. The table lists them 
 read-only: the package offers no screen to add or remove them, because no mailbox setting is the right place for a
 rule that covers every mailbox. The app manages them with `SpamAllowlist` (for example a seeder with source `default`).
 Entries the users add with "Geen spam" show with source "Geen spam".
+
+## Spam blocklist
+
+The mailbox list links to "Blokkeerlijst spam". Route `mailbox.settings.spam-blocklist.index`
+(`GET settings/spam-blocklist`) renders the `vue-mailbox.pages.settings_spam_blocklist` page, default
+`mailbox/Settings/SpamBlocklist`. It manages the core
+[blocklist](https://github.com/J87NL/laravel-mailbox/blob/main/docs/spam-filter.md#the-blocklist): new mail that
+matches a rule gets score `1.0` without asking the classifier, unless its sender is a trusted sender.
+
+Every route of the page needs `manageAnyMailbox`. The table lists the rules of the mailboxes the user manages and the
+global rules. Edit and Delete only show on a rule the user passes `manageSpamBlocklistRule` on: `manageMailbox` on its
+mailbox, `manageMailboxes` for a global rule. The mailbox select of the form only offers the mailboxes the user
+manages, plus "Alle mailboxen" with `manageMailboxes`.
+
+| Prop | Type | Description |
+|---|---|---|
+| `backUrl` | `string` | The mailbox list |
+| `closeUrl` | `string` | The page without the open form, with the table's search, sort, filters and page |
+| `createUrl` | `string` | The page with the add form open (`?create=1`) |
+| `destroyUrl` | `string \| null` | Delete URL of the rule in the edit form, `null` otherwise |
+| `form` | `FormSchema \| null` | The core `SpamBlocklistRuleForm` when the add or edit form is open, `null` otherwise |
+| `formTitle` | `string` | Title of the dialog |
+| `table` | `TableData` | The `SpamBlocklistTable`, see [Tables](../tables.md#spamblocklisttable) |
+
+The add and edit forms open in the package's dialog. Which one is open is part of the URL (`?create=1` or
+`?edit={rule}`), next to the table's own query string, so a refresh or the back button lands on the same screen.
+`?edit=` of a rule the user may not change answers `403`.
+
+| Method | Route | Description |
+|---|---|---|
+| POST | `mailbox.settings.spam-blocklist.store` | Adds a rule with the user as `created_by` |
+| PUT | `mailbox.settings.spam-blocklist.update` | Saves a rule, needs `manageSpamBlocklistRule` |
+| DELETE | `mailbox.settings.spam-blocklist.destroy` | Deletes a rule after the host's `confirm`, needs `manageSpamBlocklistRule` |
+
+They validate with the core `SpamBlocklistRuleForm` and redirect to the list with its query string and a `success`
+flash message.

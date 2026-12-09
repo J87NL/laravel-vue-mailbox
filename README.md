@@ -1,6 +1,6 @@
 # J87 Laravel Vue Mailbox
 
-Vue 3 / Inertia UI for [`j87nl/laravel-mailbox`](https://github.com/J87NL/laravel-mailbox): folder list, message list (TableBuilder), message view in a sandboxed iframe, compose/reply/forward (FormBuilder) and mailbox settings with access management and the trusted senders of the spam filter. The tables use compact cells and rows that open with a click or with Tab and Enter, see [Tables](docs/tables.md).
+Vue 3 / Inertia UI for [`j87nl/laravel-mailbox`](https://github.com/J87NL/laravel-mailbox): folder list, message list (TableBuilder), message view in a sandboxed iframe, compose/reply/forward (FormBuilder) and mailbox settings with access management, the trusted senders and the blocklist of the spam filter. The tables use compact cells and rows that open with a click or with Tab and Enter, see [Tables](docs/tables.md).
 
 ## Requirements
 
@@ -101,7 +101,11 @@ The default pages read their texts from the Inertia prop `vue_mailbox_translatio
 | `mailbox/Contacts/Index` | `backUrl`, `createUrl`, `folders`, `mailbox`, `table` |
 | `mailbox/Contacts/Edit` | `backUrl`, `destroyUrl`, `form`, `mailbox`, `title` |
 | `mailbox/Empty` | `hint`, `title` |
-| `mailbox/Settings/Index`, `mailbox/Settings/Edit` | unchanged |
+| `mailbox/Settings/Index` | `createUrl`, `spamBlocklistUrl`, `table` |
+| `mailbox/Settings/Edit` | unchanged |
+| `mailbox/Settings/SpamBlocklist` | `backUrl`, `closeUrl`, `createUrl`, `destroyUrl`, `form`, `formTitle`, `table` |
+
+The spam blocklist page (`mailbox.settings.spam-blocklist.index`, linked from the mailbox list, `manageAnyMailbox`) manages the core blocklist: rules for an exact sender, a domain with its subdomains, or text in the subject, per mailbox or for every mailbox. New mail that matches gets spam score `1.0` without the classifier; the trusted senders still win. Add and edit open in a dialog whose state is in the URL (`?create=1`, `?edit={rule}`), delete asks the host's `confirm`. Edit and delete need the core `manageSpamBlocklistRule` ability. See `docs/pages/settings.md#spam-blocklist`.
 
 Reply, reply all and forward put the original HTML in the compose body (Gmail-style header or "On … wrote:" blockquote). Its inline images use signed inline URLs with `data-mailbox-cid`; keep that attribute in your editor (the default HugeRTE options do). Inline SVG images are served with a locked-down CSP. After sending a reply or forward the app returns to the folder of the original message. A "Handtekening weghalen" button takes the mailbox signature out of a single message and can put it back, see [Removing the signature](docs/pages/compose.md#removing-the-signature).
 

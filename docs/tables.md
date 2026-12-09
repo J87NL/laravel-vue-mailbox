@@ -165,6 +165,24 @@ SpamAllowlistTable::build($mailbox);
 
 Viewing needs `manageMailbox`. See [Trusted senders](pages/settings.md#trusted-senders).
 
+## SpamBlocklistTable
+
+```php
+SpamBlocklistTable::build();
+```
+
+| Setting | Value |
+|---|---|
+| Rows | The blocklist rules of the mailboxes the user manages and the global ones (`mailbox_id` `null`) |
+| Columns | Pattern (sortable), Type (sortable), Mailbox ("Alle mailboxen" for a global rule), Added by, Added on (sortable) |
+| Sort | `pattern` |
+| Global search | `pattern` |
+| Filters | Mailbox ("Alle mailboxen" lists the global rules), Type |
+| Per page | 50 |
+| Row actions | Edit (opens the edit form, keeps the query string) and Delete, with a confirmation, to `mailbox.settings.spam-blocklist.destroy`; both only on rules the user passes `manageSpamBlocklistRule` on |
+
+Viewing needs `manageAnyMailbox`. See [Spam blocklist](pages/settings.md#spam-blocklist).
+
 ## MailboxTemplatesTable
 
 ```php

@@ -85,5 +85,6 @@ abstract class TestCase extends Orchestra
         (include __DIR__.'/../vendor/j87nl/laravel-mailbox/database/migrations/add_confirm_delete_to_mailboxes_table.php.stub')->up();
         (include __DIR__.'/../vendor/j87nl/laravel-mailbox/database/migrations/add_spam_filter_to_mailbox_tables.php.stub')->up();
         (include __DIR__.'/../vendor/j87nl/laravel-mailbox/database/migrations/create_mailbox_spam_allowlist_table.php.stub')->up();
+        (include __DIR__.'/../vendor/j87nl/laravel-mailbox/database/migrations/create_mailbox_spam_blocklist_table.php.stub')->up();
     }
 }
