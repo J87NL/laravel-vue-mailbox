@@ -2,6 +2,7 @@
 
 ## 0.26.1 - 2026-12-11
 - Allows `j87nl/laravel-mailbox` ^0.19, which reports a failing IMAP connection only after `sync.report_connection_failures_after_minutes` (default 30) without a successful sync. Update both packages together: `composer update j87nl/laravel-mailbox j87nl/laravel-vue-mailbox`. See `docs/upgrading.md`.
+- The install command in the README and `docs/installation.md` asks for `^0.26` instead of `^0.18`, which on a 0.x package installed an old release.
 
 ## 0.26.0 - 2026-12-09
 - New page "Blokkeerlijst spam" for the core spam blocklist, linked from the mailbox list (new prop `spamBlocklistUrl` on `mailbox/Settings/Index`). Route `mailbox.settings.spam-blocklist.index` (`GET settings/spam-blocklist`, `manageAnyMailbox`) renders the new page key `settings_spam_blocklist`, default `mailbox/Settings/SpamBlocklist`, with the new `J87NL\VueMailbox\Tables\SpamBlocklistTable`: the rules of the mailboxes the user manages and the global rules, with search, sort, a mailbox and a type filter and pagination in the URL. See `docs/pages/settings.md#spam-blocklist`.
