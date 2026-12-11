@@ -3,6 +3,15 @@
 Run `composer update j87nl/laravel-vue-mailbox` and read the section for every version you skip. The
 [changelog](https://github.com/J87NL/laravel-vue-mailbox/blob/main/CHANGELOG.md) lists every change.
 
+## From 0.26.0 to 0.26.1
+
+- Allows `j87nl/laravel-mailbox` 0.19. Nothing to change: its new `sync.report_connection_failures_after_minutes`
+  defaults to 30. Update both packages together:
+
+  ```bash
+  composer update j87nl/laravel-mailbox j87nl/laravel-vue-mailbox
+  ```
+
 ## From 0.25 to 0.26: spam blocklist
 
 - Requires `j87nl/laravel-mailbox` 0.18. Publish its migrations again and migrate, it adds `mailbox_spam_blocklist`
