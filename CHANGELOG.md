@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.26.1 - 2026-12-11
+- Allows `j87nl/laravel-mailbox` ^0.19, which reports a failing IMAP connection only after `sync.report_connection_failures_after_minutes` (default 30) without a successful sync. Update both packages together: `composer update j87nl/laravel-mailbox j87nl/laravel-vue-mailbox`. See `docs/upgrading.md`.
+
 ## 0.26.0 - 2026-12-09
 - New page "Blokkeerlijst spam" for the core spam blocklist, linked from the mailbox list (new prop `spamBlocklistUrl` on `mailbox/Settings/Index`). Route `mailbox.settings.spam-blocklist.index` (`GET settings/spam-blocklist`, `manageAnyMailbox`) renders the new page key `settings_spam_blocklist`, default `mailbox/Settings/SpamBlocklist`, with the new `J87NL\VueMailbox\Tables\SpamBlocklistTable`: the rules of the mailboxes the user manages and the global rules, with search, sort, a mailbox and a type filter and pagination in the URL. See `docs/pages/settings.md#spam-blocklist`.
 - Add and edit a rule in the package's dialog with the core `SpamBlocklistRuleForm` (mailbox, type `sender`, `domain` or `subject`, pattern). The open dialog is part of the URL (`?create=1`, `?edit={rule}`), so a refresh or the back button keeps it. The mailbox select only offers the mailboxes the user manages, plus "Alle mailboxen" with `manageMailboxes`. New routes `mailbox.settings.spam-blocklist.store`, `.update` and `.destroy`; update and delete need the core `manageSpamBlocklistRule` ability (`manageMailbox` on the rule's mailbox, `manageMailboxes` for a global rule), and Edit and Delete only show on the rules the user may change. Delete asks the host's `confirm`. See `docs/routes.md`.
