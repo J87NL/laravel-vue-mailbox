@@ -156,7 +156,10 @@ delete and move go to the folder. The host's confirm dialog, which the delete ac
 keeps it in a new tab: every header (`Subject`, `From`, `Date`, `Received`, `Authentication-Results`, …) and the
 undecoded body. Above it the page lists Subject, From, To, Cc, Date and Message-ID decoded (`show_original_decoded`),
 because a header with one accented letter or an emoji often arrives encoded as `=?utf-8?B?…?=`; the source follows
-unchanged below a divider (`show_original_raw`). It answers questions such as "did the sender type this subject, or did the app add it?": the app shows
+unchanged below a divider (`show_original_raw`). The summary never says more than the source: every occurrence of a
+header is listed (a second From shows up), a word that does not decode is shown as written, an unencoded 8-bit header
+is read as Windows-1252, and line breaks, control characters and direction marks inside a decoded word become a space
+or `�`, so a sender cannot fake an extra line. It answers questions such as "did the sender type this subject, or did the app add it?": the app shows
 the subject as received and only adds "Re:" or "Fwd:" to a reply or forward.
 
 The route is `GET {mailbox}/messages/{message}/source` (`mailbox.messages.source`, `accessMailbox`). It uses the core's
@@ -164,7 +167,8 @@ The route is `GET {mailbox}/messages/{message}/source` (`mailbox.messages.source
 `text/plain; charset=utf-8` with `Content-Security-Policy: sandbox; default-src 'none'`, `nosniff` and `no-store`, so
 the sender's HTML is shown as text and never runs; `?download=1` answers the same bytes as `message/rfc822` named
 `message-{id}.eml`, without the decoded summary; the menu does not offer it, a host can link to it. The text is served as
-UTF-8, so a body in another charset or 8-bit bytes can show replacement characters; the encoded headers are ASCII. A
+UTF-8, so in the source a body or header in another charset can show replacement characters; the summary above it is
+decoded. A
 large message with attachments is loaded in memory whole, like a forwarded one. A message that is gone from the server is forgotten and the user goes back to the folder with
 `message_gone`, as when opening it.
 

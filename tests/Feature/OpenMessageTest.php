@@ -156,6 +156,7 @@ it('shows the original message with every header as sandboxed plain text, or dow
         ->and($download->headers->get('Content-Disposition'))->toBe(sprintf('attachment; filename="message-%d.eml"', $message->id))
         ->and($shown->getContent())->toEndWith($download->getContent())
         ->and($download->getContent())->toStartWith('From: sender@example.org')
+        ->and($download->getContent())->not->toContain(__('vue-mailbox::mailbox.show_original_decoded'))
         ->and($remote->messageFetches)->toBe(1);
 });
 

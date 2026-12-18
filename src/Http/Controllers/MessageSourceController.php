@@ -49,18 +49,19 @@ class MessageSourceController extends Controller
             return $source;
         }
 
-        $lines = array_map(fn (string $name, string $value): string => sprintf('%s: %s', $name, $value), array_keys($headers), $headers);
+        $divider = str_repeat('-', 72);
+        $lines = array_map(fn (array $header): string => sprintf('%s: %s', ...$header), $headers);
 
         return implode("\n", [
             __('vue-mailbox::mailbox.show_original_decoded'),
             '',
             ...$lines,
             '',
-            str_repeat('-', 72),
+            $divider,
             __('vue-mailbox::mailbox.show_original_raw'),
-            str_repeat('-', 72),
+            $divider,
             '',
-            $source,
-        ]);
+            '',
+        ]).$source;
     }
 }
