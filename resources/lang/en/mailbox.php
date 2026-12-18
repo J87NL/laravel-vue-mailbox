@@ -67,6 +67,7 @@ return [
     'show_original_hint' => 'The message as it was received, with every header',
     'show_original_loading' => 'Fetching the original…',
     'show_original_raw' => 'The message as it was received:',
+    'show_original_truncated' => 'This message is large; only its start is shown.',
     'signature_remove' => 'Remove signature',
     'signature_restore' => 'Restore signature',
     'spam_allowlist' => 'Trusted senders',

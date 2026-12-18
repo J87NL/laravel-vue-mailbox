@@ -110,7 +110,11 @@ it('shows "show original" in a dialog inside the app, which a home screen web ap
     expect($page)->toMatch("/key: 'source'[^}]*onSelect: openSource/")
         ->and($page)->toContain('<MessageSource v-if="sourceUrl" :open="sourceOpen" :url="sourceUrl"')
         ->and($dialog)->toContain("'X-Requested-With': 'XMLHttpRequest'")
-        ->and($dialog)->toMatch('/<pre[^>]*>\{\{ source \}\}<\/pre>/');
+        ->and($dialog)->toMatch('/<pre[^>]*>\{\{ source \}\}<\/pre>/')
+        ->and($dialog)->not->toContain('v-html')
+        ->and($dialog)->toMatch("/startsWith\\('text\\/plain'\\)\\) \\{\\s*failure\\.value = t\\('show_original_failed'\\)\\s*\\} else if \\(response\\.status === 410\\)/")
+        ->and($dialog)->toContain('if (request !== controller)')
+        ->and($page)->toContain('@gone="sourceGone = true"');
 });
 
 it('opens an external menu item as a plain link in a new tab, not as an Inertia visit', function (): void {

@@ -187,12 +187,22 @@ onBeforeUnmount(() => {
 })
 
 const previewed = ref<MailboxAttachment | null>(null)
+const acting = ref<{ action: MailboxAttachmentAction, attachment: MailboxAttachment } | null>(null)
 const sourceOpen = ref(false)
+const sourceGone = ref(false)
 
 function openSource(): void {
     sourceOpen.value = true
 }
-const acting = ref<{ action: MailboxAttachmentAction, attachment: MailboxAttachment } | null>(null)
+
+// The server forgot a message that is gone, so its page is dead: go back to the folder once the user has read why.
+function closeSource(): void {
+    sourceOpen.value = false
+
+    if (sourceGone.value) {
+        router.visit(props.backUrl)
+    }
+}
 
 function preview(event: MouseEvent, attachment: MailboxAttachment): void {
     if (!attachment.preview_url || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
@@ -373,7 +383,7 @@ function addresses(list: MailAddress[] | null): string {
                 </ul>
 
                 <AttachmentPreview :actions="attachmentActions ?? []" :attachment="previewed" @action="runAction" @close="previewed = null" />
-                <MessageSource v-if="sourceUrl" :open="sourceOpen" :url="sourceUrl" @close="sourceOpen = false" />
+                <MessageSource v-if="sourceUrl" :open="sourceOpen" :url="sourceUrl" @close="closeSource" @gone="sourceGone = true" />
                 <AttachmentActionDialog :action="acting?.action ?? null" :attachment="acting?.attachment ?? null" @close="acting = null" />
 
                 <label v-if="actionsUrl" class="mt-4 block md:hidden">

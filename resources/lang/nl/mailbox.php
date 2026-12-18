@@ -67,6 +67,7 @@ return [
     'show_original_hint' => 'Het bericht zoals het binnenkwam, met alle headers',
     'show_original_loading' => 'Origineel ophalen…',
     'show_original_raw' => 'Het bericht zoals het binnenkwam:',
+    'show_original_truncated' => 'Dit bericht is groot; alleen het begin wordt getoond.',
     'signature_remove' => 'Handtekening weghalen',
     'signature_restore' => 'Handtekening terugzetten',
     'spam_allowlist' => 'Vertrouwde afzenders',

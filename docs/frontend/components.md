@@ -145,9 +145,11 @@ the open folder with `aria-current="page"` and emits `navigate` on a plain click
 ## MessageSource
 
 `@mailbox/components/MessageSource.vue` is the "Origineel bekijken" dialog of the message view. Props: `open` and `url`
-(the `sourceUrl` prop of the page); it emits `close`. While open it fetches the URL with `X-Requested-With:
-XMLHttpRequest` and shows the text in a scrollable `<pre>` (`data-mailbox-source`), with a link to `?download=1` and a
-Close button. A failed or gone fetch shows `show_original_failed` or the `message_gone` text the server sends.
+(the `sourceUrl` prop of the page); it emits `close`, and `gone` when the server answers `410` because the message is
+gone (the message view then goes back to the folder on close). While open it fetches the URL with `X-Requested-With:
+XMLHttpRequest` and shows the text, at most 500,000 characters, in a scrollable `<pre>` (`data-mailbox-source`), with
+a link to `?download=1` (hidden in a home screen web app) and a Close button. A response that is not `text/plain`
+shows `show_original_failed`; a reopen or a new `url` ignores the answer of an earlier fetch.
 
 ## OverflowMenu
 

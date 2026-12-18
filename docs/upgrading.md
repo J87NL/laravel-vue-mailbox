@@ -8,7 +8,8 @@ Run `composer update j87nl/laravel-vue-mailbox` and read the section for every v
 - Rebuild the frontend. An app with a published copy of `pages/Show.vue` takes the `source` menu item (now
   `onSelect: openSource`) and the `<MessageSource>` dialog from the package's copy; the new tab of 0.27.0 does not open
   from a web app on a phone's home screen, and Safari downloaded the text as a `.eml`.
-- New translations `show_original_download`, `show_original_failed` and `show_original_loading`; `show_original_hint`
+- New translations `show_original_download`, `show_original_failed`, `show_original_loading` and
+  `show_original_truncated`; `show_original_hint`
   no longer mentions a new tab. Add them to published lang files.
 
 ## From 0.26.2 to 0.27.0

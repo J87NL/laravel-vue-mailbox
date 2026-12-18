@@ -154,7 +154,7 @@ delete and move go to the folder. The host's confirm dialog, which the delete ac
 
 "Origineel bekijken" in the "⋯" menu (of the toolbar, and of the header on a phone) shows the message as it was
 received in a dialog inside the app (`MessageSource`, a `ModalDialog` of size `large`): every header (`Subject`, `From`, `Date`, `Received`, `Authentication-Results`, …) and the
-undecoded body. Above it the page lists Subject, From, To, Cc, Date and Message-ID decoded (`show_original_decoded`),
+undecoded body. At the top the text lists Subject, From, To, Cc, Date and Message-ID decoded (`show_original_decoded`),
 because a header with one accented letter or an emoji often arrives encoded as `=?utf-8?B?…?=`; the source follows
 unchanged below a divider (`show_original_raw`). The summary never says more than the source: every occurrence of a
 header is listed (a second From shows up), a word that does not decode is shown as written, an unencoded 8-bit header
@@ -173,8 +173,13 @@ reads the text with `fetch` and shows it as text in a `<pre>`, never as HTML; it
 because a web app on a phone's home screen cannot open a new tab. The text is served as
 UTF-8, so in the source a body or header in another charset can show replacement characters; the summary above it is
 decoded. A
-large message with attachments is loaded in memory whole, like a forwarded one. A message that is gone from the server is forgotten. The dialog's request (`X-Requested-With: XMLHttpRequest`) then gets a
-`410` with the `message_gone` text, which the dialog shows; a plain visit of the URL goes back to the folder with
+large message with attachments is loaded in memory whole, like a forwarded one. The dialog shows at most the first 500,000 characters, with `show_original_truncated` above them, because a text node
+of several megabytes makes a phone slow. In a web app on a phone's home screen (`display-mode: standalone`) the
+download link is hidden, because such an app cannot hand a download to the system.
+
+A message that is gone from the server is forgotten. The dialog's request (`X-Requested-With: XMLHttpRequest`) then gets a
+`410` with the `message_gone` text, which the dialog shows; closing it goes back to the folder, because the message
+page is dead. A plain visit of the URL goes back to the folder with
 `message_gone`, as when opening the message.
 
 ## Conversation

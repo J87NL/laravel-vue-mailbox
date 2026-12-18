@@ -26,7 +26,11 @@ class MessageSourceController extends Controller
         if (is_null($source)) {
             // The page reads the source with fetch, which would follow a redirect to the folder page silently.
             return $request->ajax()
-                ? response(__('mailbox::mailbox.message_gone'), 410, ['Content-Type' => 'text/plain; charset=utf-8'])
+                ? response(__('mailbox::mailbox.message_gone'), 410, [
+                    'Cache-Control' => 'no-store, private',
+                    'Content-Type' => 'text/plain; charset=utf-8',
+                    'X-Content-Type-Options' => 'nosniff',
+                ])
                 : $loader->backToFolder($message);
         }
 
