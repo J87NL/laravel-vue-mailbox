@@ -53,7 +53,7 @@ class MessageSourceController extends Controller
             return $source;
         }
 
-        $divider = str_repeat('-', 72);
+        $divider = str_repeat('-', 40);
         $lines = array_map(fn (array $header): string => sprintf('%s: %s', ...$header), $headers);
 
         return implode("\n", [
