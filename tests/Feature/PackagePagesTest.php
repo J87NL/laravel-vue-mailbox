@@ -103,10 +103,18 @@ it('does not stretch the message frame to the viewport on a phone', function ():
         ->and($page)->toContain("const MOBILE_QUERY = '(width < 48rem)'");
 });
 
-it('opens "show original" as a plain link in a new tab, not as an Inertia visit', function (): void {
-    $menu = File::get(__DIR__.'/../../resources/js/components/OverflowMenu.vue');
+it('shows "show original" in a dialog inside the app, which a home screen web app can open', function (): void {
     $page = File::get(__DIR__.'/../../resources/js/pages/Show.vue');
+    $dialog = File::get(__DIR__.'/../../resources/js/components/MessageSource.vue');
 
-    expect($menu)->toMatch('/<a\s+v-if="item\.href && item\.external && !item\.disabled"\s+:href="item\.href"\s+target="_blank"\s+rel="noopener noreferrer"/')
-        ->and($page)->toMatch("/key: 'source'[^}]*href: props\\.sourceUrl, external: true/");
+    expect($page)->toMatch("/key: 'source'[^}]*onSelect: openSource/")
+        ->and($page)->toContain('<MessageSource v-if="sourceUrl" :open="sourceOpen" :url="sourceUrl"')
+        ->and($dialog)->toContain("'X-Requested-With': 'XMLHttpRequest'")
+        ->and($dialog)->toMatch('/<pre[^>]*>\{\{ source \}\}<\/pre>/');
+});
+
+it('opens an external menu item as a plain link in a new tab, not as an Inertia visit', function (): void {
+    $menu = File::get(__DIR__.'/../../resources/js/components/OverflowMenu.vue');
+
+    expect($menu)->toMatch('/<a\s+v-if="item\.href && item\.external && !item\.disabled"\s+:href="item\.href"\s+target="_blank"\s+rel="noopener noreferrer"/');
 });

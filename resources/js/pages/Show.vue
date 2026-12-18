@@ -4,6 +4,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import AttachmentActionDialog from '@mailbox/components/AttachmentActionDialog.vue'
 import AttachmentButton from '@mailbox/components/AttachmentButton.vue'
 import AttachmentPreview from '@mailbox/components/AttachmentPreview.vue'
+import MessageSource from '@mailbox/components/MessageSource.vue'
 import FolderList from '@mailbox/components/FolderList.vue'
 import MailboxIcon from '@mailbox/components/MailboxIcon.vue'
 import MessageActions from '@mailbox/components/MessageActions.vue'
@@ -147,7 +148,7 @@ const toolbarMenu = computed((): MailboxMenuItem[] => [
 ])
 
 function sourceItems(): MailboxMenuItem[] {
-    return props.sourceUrl ? [{ key: 'source', label: t('show_original'), title: t('show_original_hint'), icon: 'file-code', href: props.sourceUrl, external: true }] : []
+    return props.sourceUrl ? [{ key: 'source', label: t('show_original'), title: t('show_original_hint'), icon: 'file-code', onSelect: openSource }] : []
 }
 
 function notificationItems(): MailboxMenuItem[] {
@@ -186,6 +187,11 @@ onBeforeUnmount(() => {
 })
 
 const previewed = ref<MailboxAttachment | null>(null)
+const sourceOpen = ref(false)
+
+function openSource(): void {
+    sourceOpen.value = true
+}
 const acting = ref<{ action: MailboxAttachmentAction, attachment: MailboxAttachment } | null>(null)
 
 function preview(event: MouseEvent, attachment: MailboxAttachment): void {
@@ -367,6 +373,7 @@ function addresses(list: MailAddress[] | null): string {
                 </ul>
 
                 <AttachmentPreview :actions="attachmentActions ?? []" :attachment="previewed" @action="runAction" @close="previewed = null" />
+                <MessageSource v-if="sourceUrl" :open="sourceOpen" :url="sourceUrl" @close="sourceOpen = false" />
                 <AttachmentActionDialog :action="acting?.action ?? null" :attachment="acting?.attachment ?? null" @close="acting = null" />
 
                 <label v-if="actionsUrl" class="mt-4 block md:hidden">
