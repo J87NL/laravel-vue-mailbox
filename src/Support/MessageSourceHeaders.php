@@ -23,6 +23,20 @@ class MessageSourceHeaders
         'Message-ID',
     ];
 
+    private const array NOT_TEXT = [
+        '7bit',
+        '8bit',
+        'auto',
+        'base64',
+        'html',
+        'html-entities',
+        'pass',
+        'qprint',
+        'quoted-printable',
+        'uuencode',
+        'wchar',
+    ];
+
     private const string WORD = '=\?([^?\s*]+)(?:\*[^?\s]*)?\?([BbQq])\?([^?\s]*)\?=';
 
     private const string ENCODED_WORD = '/(=\?[^?\s]+\?[BbQq]\?[^?\s]*\?=)/';
@@ -69,7 +83,7 @@ class MessageSourceHeaders
      */
     private static function lines(string $head): array
     {
-        $unfolded = preg_replace('/\r?\n[ \t]+/', ' ', $head) ?? $head;
+        $unfolded = preg_replace('/\r?\n(?=[ \t])/', '', $head) ?? $head;
 
         return preg_split('/\r?\n/', $unfolded) ?: [];
     }
@@ -122,6 +136,10 @@ class MessageSourceHeaders
      */
     private static function word(string $word, string $charset, string $encoding, string $text): ?string
     {
+        if (! self::isTextCharset($charset)) {
+            return null;
+        }
+
         $bytes = strtoupper($encoding) === 'B'
             ? base64_decode($text, true)
             : quoted_printable_decode(str_replace('_', ' ', $text));
@@ -131,18 +149,49 @@ class MessageSourceHeaders
         }
 
         try {
+            if (! mb_check_encoding($bytes, $charset)) {
+                return null;
+            }
+
             $decoded = mb_convert_encoding($bytes, 'UTF-8', $charset);
         } catch (ValueError) {
             return null;
         }
 
-        return mb_check_encoding($bytes, $charset) ? $decoded : null;
+        return mb_check_encoding($decoded, 'UTF-8') ? $decoded : null;
+    }
+
+    /**
+     * A real text charset mbstring knows, by name or alias. Not `auto`, a list, or a transfer encoding such as `base64`
+     * or `HTML-ENTITIES`, which mbstring also accepts but which return other bytes than text.
+     */
+    private static function isTextCharset(string $charset): bool
+    {
+        $charset = strtolower($charset);
+
+        if (preg_match('/^[a-z0-9._:-]+$/', $charset) !== 1 || in_array($charset, self::NOT_TEXT, true)) {
+            return false;
+        }
+
+        foreach (mb_list_encodings() as $encoding) {
+            if (in_array(strtolower($encoding), self::NOT_TEXT, true)) {
+                continue;
+            }
+
+            if (in_array($charset, array_map(strtolower(...), [$encoding, ...mb_encoding_aliases($encoding)]), true)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static function printable(string $value): string
     {
-        $value = preg_replace('/[\r\n\t]+/', ' ', $value) ?? $value;
+        $value = mb_scrub($value, 'UTF-8');
+        $value = preg_replace('/[\r\n\t]+/', ' ', $value) ?? '';
 
-        return preg_replace('/[\p{Cc}\x{200E}\x{200F}\x{202A}-\x{202E}\x{2066}-\x{2069}]/u', "\u{FFFD}", $value) ?? $value;
+        // Control characters, line and paragraph separators and direction marks could fake a line or reverse its text.
+        return preg_replace('/[\p{Cc}\p{Zl}\p{Zp}\p{Bidi_Control}\x{200B}\x{FEFF}]/u', "\u{FFFD}", $value) ?? '';
     }
 }

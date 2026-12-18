@@ -158,8 +158,9 @@ undecoded body. Above it the page lists Subject, From, To, Cc, Date and Message-
 because a header with one accented letter or an emoji often arrives encoded as `=?utf-8?B?…?=`; the source follows
 unchanged below a divider (`show_original_raw`). The summary never says more than the source: every occurrence of a
 header is listed (a second From shows up), a word that does not decode is shown as written, an unencoded 8-bit header
-is read as Windows-1252, and line breaks, control characters and direction marks inside a decoded word become a space
-or `�`, so a sender cannot fake an extra line. It answers questions such as "did the sender type this subject, or did the app add it?": the app shows
+is read as Windows-1252, a word in a charset that is not text (`base64`, `HTML-ENTITIES`, `auto`, a list) stays as
+written, and line breaks, control characters, line separators and direction marks become a space or `�`, so a sender
+cannot fake an extra line or reverse its text. It answers questions such as "did the sender type this subject, or did the app add it?": the app shows
 the subject as received and only adds "Re:" or "Fwd:" to a reply or forward.
 
 The route is `GET {mailbox}/messages/{message}/source` (`mailbox.messages.source`, `accessMailbox`). It uses the core's

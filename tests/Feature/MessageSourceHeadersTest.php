@@ -63,3 +63,26 @@ it('returns nothing for a source without the main headers', function (): void {
     expect(MessageSourceHeaders::decoded("X-Only: this\r\n\r\nBody"))->toBe([])
         ->and(MessageSourceHeaders::decoded(''))->toBe([]);
 });
+
+it('keeps words in a charset that is not text, such as a transfer encoding, auto or a list, as written', function (string $charset): void {
+    $hidden = base64_encode(base64_encode("pay\u{202E}fdp.exe\0\xFF"));
+    $source = "Subject: =?{$charset}?B?{$hidden}?=\r\n";
+
+    expect(MessageSourceHeaders::decoded($source))->toBe([
+        ['Subject', "=?{$charset}?B?{$hidden}?="],
+    ]);
+})->with(['base64', 'Quoted-Printable', 'HTML-ENTITIES', 'uuencode', 'auto', 'utf-8,iso-8859-1', '8bit']);
+
+it('replaces line separators and every direction control in a decoded word', function (): void {
+    $hidden = base64_encode("a\u{2028}b\u{2029}c\u{061C}d\u{200B}e");
+
+    expect(MessageSourceHeaders::decoded("Subject: =?utf-8?B?{$hidden}?="))->toBe([
+        ['Subject', "a\u{FFFD}b\u{FFFD}c\u{FFFD}d\u{FFFD}e"],
+    ]);
+});
+
+it('keeps the whitespace before a word that does not decode and decodes RFC 2231 and uppercase charsets', function (): void {
+    expect(MessageSourceHeaders::decoded('Subject: =?utf-8?Q?a?= =?utf-8?B?!!!?= =?UTF-8*nl?q?b?= =?ISO-8859-1?Q?=E9?='))->toBe([
+        ['Subject', 'a =?utf-8?B?!!!?= bé'],
+    ]);
+});
