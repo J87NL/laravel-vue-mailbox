@@ -18,6 +18,8 @@ const emit = defineEmits<{
 const { t } = useMailboxTranslations()
 
 const frame = ref<HTMLIFrameElement | null>(null)
+const PHONE_QUERY = '(width < 48rem)'
+
 const height = ref(400)
 
 let observer: ResizeObserver | null = null
@@ -37,7 +39,9 @@ const srcdoc = computed(() => `<!doctype html>
 </html>`)
 
 function availableHeight(): number {
-    if (!frame.value) {
+    // On a phone the page scrolls and a fixed action bar covers the bottom, so stretching the frame to the
+    // viewport would push the attachments and the controls below it out of sight.
+    if (!frame.value || window.matchMedia(PHONE_QUERY).matches) {
         return 0
     }
 

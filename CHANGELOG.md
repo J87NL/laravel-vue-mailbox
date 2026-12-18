@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.26.2 - 2026-12-18
+- On a phone, the actions a host adds through the `actions` slot of the message view show between the sender and the message instead of below it. Below the message they ended up under the bottom bar, because the frame filled the rest of the screen, so a host's links (such as the bookings of a mail in Trefpunt) seemed to be missing.
+- On a phone the message frame is as tall as its content (at least 320 px) instead of the rest of the viewport, so attachments and "Verplaatsen naar…" below a short mail stay visible. From `md` up nothing changes. See `docs/pages/messages.md#the-message-frame`.
+
 ## 0.26.1 - 2026-12-11
 - Allows `j87nl/laravel-mailbox` ^0.19, which reports a failing IMAP connection only after `sync.report_connection_failures_after_minutes` (default 30) without a successful sync. Update both packages together: `composer update j87nl/laravel-mailbox j87nl/laravel-vue-mailbox`. See `docs/upgrading.md`.
 - The install command in the README and `docs/installation.md` asks for `^0.26` instead of `^0.18`, which on a 0.x package installed an old release.

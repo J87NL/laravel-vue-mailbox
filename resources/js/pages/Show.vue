@@ -343,6 +343,10 @@ function addresses(list: MailAddress[] | null): string {
                     </dl>
                 </header>
 
+                <div v-if="$slots.actions && mobile" :class="[ui.toolbar, 'mb-4 md:hidden']" data-mailbox-mobile-host-actions>
+                    <slot name="actions" />
+                </div>
+
                 <p v-if="hasRemoteImages" class="mb-3 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-100">
                     {{ t('remote_images_blocked') }}
                     <Link :href="imagesUrl()" class="underline" preserve-scroll>{{ t('load_images') }}</Link>
@@ -358,10 +362,6 @@ function addresses(list: MailAddress[] | null): string {
 
                 <AttachmentPreview :actions="attachmentActions ?? []" :attachment="previewed" @action="runAction" @close="previewed = null" />
                 <AttachmentActionDialog :action="acting?.action ?? null" :attachment="acting?.attachment ?? null" @close="acting = null" />
-
-                <div v-if="$slots.actions && mobile" :class="[ui.toolbar, 'mt-4 md:hidden']" data-mailbox-mobile-host-actions>
-                    <slot name="actions" />
-                </div>
 
                 <label v-if="actionsUrl" class="mt-4 block md:hidden">
                     <span class="sr-only">{{ t('move_placeholder') }}</span>
