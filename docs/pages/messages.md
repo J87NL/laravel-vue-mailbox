@@ -113,8 +113,9 @@ The default page renders `html` with the `MessageFrame` component. It writes the
   `imageOrigin` (inline images), or from anywhere when `remoteImages` is `true`
 - `referrerpolicy="no-referrer"` and `<base target="_blank">`, so links open in a new tab
 
-The frame is at least as tall as the space left in the viewport below it, and grows with its content, also when images
-load later. See [Components and helpers](../frontend/components.md#messageframe).
+From `md` up the frame is at least as tall as the space left in the viewport below it; on a phone it is as tall as its
+content (at least 320 px), so the attachments and the controls below it stay in reach above the bottom bar. It grows
+with its content, also when images load later. See [Components and helpers](../frontend/components.md#messageframe).
 
 On every width the frame's stylesheet limits images and tables to the frame width (`max-width: 100%`) and breaks long
 words and links (`word-break: break-word`), so a wide newsletter or a long URL does not widen the page.
@@ -134,7 +135,8 @@ Below `md` the message view is a full-screen page:
   The menu items have the same icons as the desktop toolbar.
 
 From `md` up the page shows the grouped desktop toolbar (see [Toolbar](#toolbar)) and the history; the conversation list moves below
-the message on a phone. Actions a host adds through the `actions` slot show in a row below the message on a phone.
+the message on a phone. Actions a host adds through the `actions` slot show in a row between the sender and the message
+on a phone, so they are visible without scrolling.
 
 ## Full screen
 

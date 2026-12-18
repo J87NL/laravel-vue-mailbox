@@ -3,6 +3,12 @@
 Run `composer update j87nl/laravel-vue-mailbox` and read the section for every version you skip. The
 [changelog](https://github.com/J87NL/laravel-vue-mailbox/blob/main/CHANGELOG.md) lists every change.
 
+## From 0.26.1 to 0.26.2
+
+- Rebuild the frontend. An app with a published copy of `mailbox/Inbox/Message` (`pages/Show.vue`) moves the
+  `data-mailbox-mobile-host-actions` block itself, from below the attachments to directly after the `</header>`
+  (with `mb-4` instead of `mt-4`); otherwise its host actions stay below the message on a phone.
+
 ## From 0.26.0 to 0.26.1
 
 - Allows `j87nl/laravel-mailbox` 0.19. Nothing to change: its new `sync.report_connection_failures_after_minutes`

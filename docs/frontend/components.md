@@ -85,7 +85,7 @@ It emits `close`; the parent sets `open` to `false`. The default slot is the bod
 ## MessageFrame
 
 Renders message HTML in an `<iframe srcdoc>` that runs no scripts and loads no remote content unless allowed. The frame is at
-least 320 pixels tall and at least as tall as the space left in the viewport below it, and grows with its content
+least 320 pixels tall, from `md` up also at least as tall as the space left in the viewport below it, and grows with its content
 (a `ResizeObserver` follows images that load later). With `fill` it takes the height of its flex parent instead.
 
 | Prop | Type | Description |
