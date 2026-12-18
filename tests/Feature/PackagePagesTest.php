@@ -85,3 +85,20 @@ it('fills the empty state page name for an app whose published pages predate it'
 
     expect(config('vue-mailbox.pages.empty'))->toBe('mailbox/Empty');
 });
+
+it('shows the host actions between the sender and the message on a phone, above the bottom bar', function (): void {
+    $page = File::get(__DIR__.'/../../resources/js/pages/Show.vue');
+    $actions = strpos($page, 'data-mailbox-mobile-host-actions');
+
+    expect($actions)->toBeGreaterThan(strpos($page, '</header>'))
+        ->and($actions)->toBeLessThan(strpos($page, '<MessageFrame :html'));
+});
+
+it('does not stretch the message frame to the viewport on a phone', function (): void {
+    $frame = File::get(__DIR__.'/../../resources/js/components/MessageFrame.vue');
+    $page = File::get(__DIR__.'/../../resources/js/pages/Show.vue');
+
+    expect($frame)->toContain("const MOBILE_QUERY = '(width < 48rem)'")
+        ->and($frame)->toMatch('/function availableHeight\(\)[^}]*window\.matchMedia\(MOBILE_QUERY\)\.matches/s')
+        ->and($page)->toContain("const MOBILE_QUERY = '(width < 48rem)'");
+});
