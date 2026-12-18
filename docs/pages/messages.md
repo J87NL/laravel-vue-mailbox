@@ -174,7 +174,7 @@ because a web app on a phone's home screen cannot open a new tab. The text is se
 UTF-8, so in the source a body or header in another charset can show replacement characters; the summary above it is
 decoded. A
 large message with attachments is loaded in memory whole, like a forwarded one. The dialog shows at most the first 500,000 characters, with `show_original_truncated` above them, because a text node
-of several megabytes makes a phone slow. In a web app on a phone's home screen (`display-mode: standalone`) the
+of several megabytes makes a phone slow. In a web app on the home screen of an iPhone or iPad (`navigator.standalone`) the
 download link is hidden, because such an app cannot hand a download to the system.
 
 A message that is gone from the server is forgotten. The dialog's request (`X-Requested-With: XMLHttpRequest`) then gets a

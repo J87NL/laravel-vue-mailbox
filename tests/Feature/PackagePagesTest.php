@@ -114,7 +114,10 @@ it('shows "show original" in a dialog inside the app, which a home screen web ap
         ->and($dialog)->not->toContain('v-html')
         ->and($dialog)->toMatch("/startsWith\\('text\\/plain'\\)\\) \\{\\s*failure\\.value = t\\('show_original_failed'\\)\\s*\\} else if \\(response\\.status === 410\\)/")
         ->and($dialog)->toContain('if (request !== controller)')
-        ->and($page)->toContain('@gone="sourceGone = true"');
+        ->and($page)->toContain('@gone="sourceGone = true"')
+        ->and($page)->toMatch('/function closeSource\(\): void \{[^}]*if \(sourceGone\.value\) \{\s*router\.visit\(props\.backUrl\)/')
+        ->and($dialog)->toContain('const MAX_SHOWN = 500_000')
+        ->and($dialog)->toContain('<a v-if="!homeScreenApp"');
 });
 
 it('opens an external menu item as a plain link in a new tab, not as an Inertia visit', function (): void {

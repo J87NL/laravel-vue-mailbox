@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import ModalDialog from './ModalDialog.vue'
 import { useMailboxTranslations } from '../translations'
 import { ui } from '../ui'
@@ -24,9 +24,8 @@ const { t } = useMailboxTranslations()
 const source = ref<string | null>(null)
 const truncated = ref(false)
 const failure = ref<string | null>(null)
-// A web app on the home screen of an iPhone cannot hand a download to the system, so it gets no download link.
-const standalone = typeof window !== 'undefined'
-    && (window.matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true)
+// A web app on the home screen of an iPhone or iPad cannot hand a download to the system, so it gets no download link.
+const homeScreenApp = ref(false)
 let request: AbortController | null = null
 
 function downloadUrl(): string {
@@ -35,6 +34,13 @@ function downloadUrl(): string {
     url.searchParams.set('download', '1')
 
     return url.toString()
+}
+
+// Never between the two halves of a surrogate pair, which would end the text in a replacement character.
+function cutAt(text: string): number {
+    const code = text.charCodeAt(MAX_SHOWN - 1)
+
+    return code >= 0xD800 && code <= 0xDBFF ? MAX_SHOWN - 1 : MAX_SHOWN
 }
 
 async function load(): Promise<void> {
@@ -64,13 +70,13 @@ async function load(): Promise<void> {
         if (!(response.headers.get('Content-Type') ?? '').startsWith('text/plain')) {
             failure.value = t('show_original_failed')
         } else if (response.status === 410) {
-            failure.value = text
+            failure.value = text.trim() !== '' ? text : t('show_original_failed')
             emit('gone')
         } else if (!response.ok) {
             failure.value = t('show_original_failed')
         } else {
             truncated.value = text.length > MAX_SHOWN
-            source.value = truncated.value ? text.slice(0, MAX_SHOWN) : text
+            source.value = truncated.value ? text.slice(0, cutAt(text)) : text
         }
     } catch (error) {
         if (request === controller && !(error instanceof DOMException && error.name === 'AbortError')) {
@@ -87,6 +93,15 @@ watch(() => [props.open, props.url] as const, ([open]) => {
         request = null
     }
 }, { immediate: true })
+
+onMounted(() => {
+    homeScreenApp.value = (navigator as Navigator & { standalone?: boolean }).standalone === true
+})
+
+onBeforeUnmount(() => {
+    request?.abort()
+    request = null
+})
 </script>
 
 <template>
@@ -102,7 +117,7 @@ watch(() => [props.open, props.url] as const, ([open]) => {
         >{{ source }}</pre>
 
         <template #footer>
-            <a v-if="!standalone" :href="downloadUrl()" :class="ui.button" download data-mailbox-source-download>{{ t('show_original_download') }}</a>
+            <a v-if="!homeScreenApp" :href="downloadUrl()" :class="ui.button" download data-mailbox-source-download>{{ t('show_original_download') }}</a>
             <button type="button" :class="ui.primaryButton" data-autofocus @click="emit('close')">{{ t('close') }}</button>
         </template>
     </ModalDialog>

@@ -148,8 +148,9 @@ the open folder with `aria-current="page"` and emits `navigate` on a plain click
 (the `sourceUrl` prop of the page); it emits `close`, and `gone` when the server answers `410` because the message is
 gone (the message view then goes back to the folder on close). While open it fetches the URL with `X-Requested-With:
 XMLHttpRequest` and shows the text, at most 500,000 characters, in a scrollable `<pre>` (`data-mailbox-source`), with
-a link to `?download=1` (hidden in a home screen web app) and a Close button. A response that is not `text/plain`
-shows `show_original_failed`; a reopen or a new `url` ignores the answer of an earlier fetch.
+a link to `?download=1` (hidden in a home screen web app on iOS) and a Close button; a longer text gets the
+`show_original_truncated` notice. A response that is not `text/plain`, or another error status than `410`, shows
+`show_original_failed`; a reopen or a new `url` ignores the answer of an earlier fetch.
 
 ## OverflowMenu
 

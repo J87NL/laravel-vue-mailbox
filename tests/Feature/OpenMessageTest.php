@@ -202,7 +202,8 @@ it('answers the in-app view with the gone message instead of a redirect when the
         ->get(route('mailbox.messages.source', [$mailbox, $message]), ['X-Requested-With' => 'XMLHttpRequest'])
         ->assertStatus(410)
         ->assertHeader('Content-Type', 'text/plain; charset=utf-8')
-        ->assertHeader('X-Content-Type-Options', 'nosniff');
+        ->assertHeader('X-Content-Type-Options', 'nosniff')
+        ->assertHeader('Cache-Control', 'no-store, private');
 
     expect($response->getContent())->toBe(__('mailbox::mailbox.message_gone'))
         ->and(MailboxMessage::query()->find($message->id))->toBeNull();

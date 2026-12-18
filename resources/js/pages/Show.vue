@@ -192,6 +192,7 @@ const sourceOpen = ref(false)
 const sourceGone = ref(false)
 
 function openSource(): void {
+    sourceGone.value = false
     sourceOpen.value = true
 }
 
