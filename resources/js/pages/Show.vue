@@ -46,7 +46,7 @@ const props = defineProps<{
     }
     nextUrl?: string | null
     previousUrl?: string | null
-    sourceUrl?: string | null
+    sourceUrl?: string
     spam?: SpamBadge | null
     spamSuggested?: boolean
 }>()

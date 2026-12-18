@@ -14,6 +14,8 @@ Run `composer update j87nl/laravel-vue-mailbox` and read the section for every v
 - New route `mailbox.messages.source` and prop `sourceUrl` on `mailbox/Inbox/Message`. Rebuild the frontend. An app
   with a published copy of `pages/Show.vue` adds the `sourceUrl` prop and the `source` menu item from the package's
   copy, or goes without "Origineel bekijken".
+- New translations `show_original`, `show_original_hint`, `show_original_decoded` and `show_original_raw`: add them
+  to published lang files.
 
 ## From 0.26.1 to 0.26.2
 

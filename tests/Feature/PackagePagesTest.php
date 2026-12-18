@@ -102,3 +102,11 @@ it('does not stretch the message frame to the viewport on a phone', function ():
         ->and($frame)->toMatch('/function availableHeight\(\)[^}]*window\.matchMedia\(MOBILE_QUERY\)\.matches/s')
         ->and($page)->toContain("const MOBILE_QUERY = '(width < 48rem)'");
 });
+
+it('opens "show original" as a plain link in a new tab, not as an Inertia visit', function (): void {
+    $menu = File::get(__DIR__.'/../../resources/js/components/OverflowMenu.vue');
+    $page = File::get(__DIR__.'/../../resources/js/pages/Show.vue');
+
+    expect($menu)->toMatch('/<a\s+v-if="item\.href && item\.external && !item\.disabled"\s+:href="item\.href"\s+target="_blank"\s+rel="noopener noreferrer"/')
+        ->and($page)->toMatch("/key: 'source'[^}]*href: props\\.sourceUrl, external: true/");
+});

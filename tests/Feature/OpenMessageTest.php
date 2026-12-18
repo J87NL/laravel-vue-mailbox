@@ -154,8 +154,43 @@ it('shows the original message with every header as sandboxed plain text, or dow
         ->and($shown->headers->get('Content-Disposition'))->toBe(sprintf('inline; filename="message-%d.eml"', $message->id))
         ->and($download->headers->get('Content-Type'))->toBe('message/rfc822')
         ->and($download->headers->get('Content-Disposition'))->toBe(sprintf('attachment; filename="message-%d.eml"', $message->id))
-        ->and($download->getContent())->toBe($shown->getContent())
+        ->and($shown->getContent())->toEndWith($download->getContent())
+        ->and($download->getContent())->toStartWith('From: sender@example.org')
         ->and($remote->messageFetches)->toBe(1);
+});
+
+it('decodes the main headers above the source, so an encoded subject is readable', function (): void {
+    $mailbox = mailbox();
+    $message = storedMessage(folder($mailbox), 1);
+    $raw = implode("\r\n", [
+        'From: =?utf-8?Q?Ren=C3=A9e?= <renee@example.org>',
+        'To: team@example.com',
+        'Subject: =?utf-8?B?QWZzcHJhYWsgdsOzw7NyIDEyLTEy?=',
+        ' =?utf-8?B?IChUcmVmcHVudCk=?=',
+        'Date: Fri, 18 Dec 2026 10:00:00 +0100',
+        'Received: from mx.example.org',
+        '',
+        'Hallo',
+    ]);
+    test()->connector->remote($mailbox)->folder('INBOX')->setMessages([new FakeMessage(1, [], $raw)]);
+
+    $shown = $this->actingAs(member($mailbox, AccessLevel::Read))
+        ->get(route('mailbox.messages.source', [$mailbox, $message]))
+        ->assertOk()
+        ->getContent();
+
+    expect($shown)->toStartWith(implode("\n", [
+        __('vue-mailbox::mailbox.show_original_decoded'),
+        '',
+        'Subject: Afspraak vóór 12-12 (Trefpunt)',
+        'From: Renée <renee@example.org>',
+        'To: team@example.com',
+        'Date: Fri, 18 Dec 2026 10:00:00 +0100',
+        '',
+    ]))
+        ->and($shown)->toContain(__('vue-mailbox::mailbox.show_original_raw')."\n")
+        ->and($shown)->toContain('Subject: =?utf-8?B?QWZzcHJhYWsgdsOzw7NyIDEyLTEy?=')
+        ->and($shown)->toEndWith('Hallo');
 });
 
 it('sends the user back to the folder when the original is gone from the server', function (): void {

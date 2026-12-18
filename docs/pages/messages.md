@@ -154,14 +154,18 @@ delete and move go to the folder. The host's confirm dialog, which the delete ac
 
 "Origineel bekijken" in the "⋯" menu (of the toolbar, and of the header on a phone) opens the message as the server
 keeps it in a new tab: every header (`Subject`, `From`, `Date`, `Received`, `Authentication-Results`, …) and the
-undecoded body. It answers questions such as "did the sender type this subject, or did the app add it?": the app shows
+undecoded body. Above it the page lists Subject, From, To, Cc, Date and Message-ID decoded (`show_original_decoded`),
+because a header with one accented letter or an emoji often arrives encoded as `=?utf-8?B?…?=`; the source follows
+unchanged below a divider (`show_original_raw`). It answers questions such as "did the sender type this subject, or did the app add it?": the app shows
 the subject as received and only adds "Re:" or "Fwd:" to a reply or forward.
 
 The route is `GET {mailbox}/messages/{message}/source` (`mailbox.messages.source`, `accessMailbox`). It uses the core's
 `FetchMessageBody::source()`, so it shares the fetch and the raw cache with the attachments. It answers
 `text/plain; charset=utf-8` with `Content-Security-Policy: sandbox; default-src 'none'`, `nosniff` and `no-store`, so
 the sender's HTML is shown as text and never runs; `?download=1` answers the same bytes as `message/rfc822` named
-`message-{id}.eml`. A message that is gone from the server is forgotten and the user goes back to the folder with
+`message-{id}.eml`, without the decoded summary; the menu does not offer it, a host can link to it. The text is served as
+UTF-8, so a body in another charset or 8-bit bytes can show replacement characters; the encoded headers are ASCII. A
+large message with attachments is loaded in memory whole, like a forwarded one. A message that is gone from the server is forgotten and the user goes back to the folder with
 `message_gone`, as when opening it.
 
 ## Conversation
