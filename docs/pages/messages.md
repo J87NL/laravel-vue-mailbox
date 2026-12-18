@@ -82,6 +82,7 @@ toolbar and the full-screen view share it. A copied page uses `useOpenNextAfterA
 | `nextUrl` | `string \| null` | The next message of the list, `null` at its end, see [Previous and next](#previous-and-next) |
 | `previousUrl` | `string \| null` | The previous message of the list, `null` at its start |
 | `remoteImages` | `boolean` | Remote images are allowed in this render |
+| `sourceUrl` | `string` | `mailbox.messages.source` URL of the original message, see [Show original](#show-original) |
 | `spamSuggested` | `boolean` | The spam filter suggested the message, it is in the inbox and the mailbox's `spam_filter_mode` is not `off`: offers "Geen spam" next to "Markeer als spam" |
 | `spam` | `SpamBadge \| null` | The spam filter's verdict, see [Spam filter](#spam-filter); `null` when the message is not marked |
 
@@ -148,6 +149,29 @@ button close it, and focus returns to the "⋯" menu button it was opened from. 
 confirm dialog, are not affected. Flag and unflag keep the dialog open (`preserveState`); mark unread, archive,
 delete and move go to the folder. The host's confirm dialog, which the delete action asks through
 `confirm`, and its choice dialog (`mailboxChoice`) need a higher z-index than `40` to show on top; the dialogs of shadcn-vue and reka-ui use `z-50`.
+
+## Show original
+
+"Origineel bekijken" in the "⋯" menu (of the toolbar, and of the header on a phone) opens the message as the server
+keeps it in a new tab: every header (`Subject`, `From`, `Date`, `Received`, `Authentication-Results`, …) and the
+undecoded body. Above it the page lists Subject, From, To, Cc, Date and Message-ID decoded (`show_original_decoded`),
+because a header with one accented letter or an emoji often arrives encoded as `=?utf-8?B?…?=`; the source follows
+unchanged below a divider (`show_original_raw`). The summary never says more than the source: every occurrence of a
+header is listed (a second From shows up), a word that does not decode is shown as written, an unencoded 8-bit header
+is read as Windows-1252, a word in a charset that is not text (`base64`, `HTML-ENTITIES`, `auto`, a list) stays as
+written, and line breaks, control characters, line separators and direction marks become a space or `�`, so a sender
+cannot fake an extra line or reverse its text. It answers questions such as "did the sender type this subject, or did the app add it?": the app shows
+the subject as received and only adds "Re:" or "Fwd:" to a reply or forward.
+
+The route is `GET {mailbox}/messages/{message}/source` (`mailbox.messages.source`, `accessMailbox`). It uses the core's
+`FetchMessageBody::source()`, so it shares the fetch and the raw cache with the attachments. It answers
+`text/plain; charset=utf-8` with `Content-Security-Policy: sandbox; default-src 'none'`, `nosniff` and `no-store`, so
+the sender's HTML is shown as text and never runs; `?download=1` answers the same bytes as `message/rfc822` named
+`message-{id}.eml`, without the decoded summary; the menu does not offer it, a host can link to it. The text is served as
+UTF-8, so in the source a body or header in another charset can show replacement characters; the summary above it is
+decoded. A
+large message with attachments is loaded in memory whole, like a forwarded one. A message that is gone from the server is forgotten and the user goes back to the folder with
+`message_gone`, as when opening it.
 
 ## Conversation
 
@@ -246,10 +270,10 @@ From `md` up the toolbar has three groups, each wrapping on its own so the row n
 | Replying | Beantwoorden (primary), Allen beantwoorden, Doorsturen |
 | Organising, right | Archiveren, Markeren als ongelezen, Markeren or Markering weg, Verplaatsen naar…, Markeer als spam or Geen spam, Verwijderen (last, red), the host's `actions` slot and a "⋯" menu |
 
-On the message view the "⋯" menu holds the rarely used items: Toevoegen aan adresboek, Volledig scherm, the notifications toggle and the
+On the message view the "⋯" menu holds the rarely used items: Toevoegen aan adresboek, Volledig scherm, Origineel bekijken, the notifications toggle and the
 checkbox item "Daarna volgende openen". Every button has a [Lucide](https://lucide.dev) icon next to its label:
 `arrow-left`, `chevron-left`, `chevron-right`, `reply`, `reply-all`, `forward`, `archive`, `mail`, `flag` (`flag-off`
-on a flagged message), `folder-input`, `shield-alert`, `shield-check`, `trash-2`, `user-plus`, `maximize-2` and
+on a flagged message), `folder-input`, `shield-alert`, `shield-check`, `trash-2`, `user-plus`, `maximize-2`, `file-code` and
 `bell` (`bell-off` while notifications are on).
 
 The actions are the `MessageActions` component, used both in the toolbar and in the full-screen dialog. In the dialog

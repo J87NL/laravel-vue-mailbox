@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.27.0 - 2026-12-18
+- New "Origineel bekijken" in the "⋯" menu of the message view (toolbar, and header on a phone): opens the message as the server keeps it, with every header and the undecoded body, as sandboxed plain text in a new tab, with Subject, From, To, Cc, Date and Message-ID decoded above it (an encoded `=?utf-8?B?…?=` subject is unreadable otherwise), so a user can check what a sender actually wrote (for example whether a date in the subject was typed by the sender). Route `mailbox.messages.source` (`GET {mailbox}/messages/{message}/source`, `accessMailbox`, `?download=1` for a `.eml`), new prop `sourceUrl`. See `docs/pages/messages.md#show-original`.
+- `MailboxMenuItem` has `external?: boolean`: an `href` item with it is a plain link that opens in a new tab.
+- New translations `show_original`, `show_original_hint`, `show_original_decoded` and `show_original_raw` (nl and en).
+- Requires `j87nl/laravel-mailbox` ^0.19.6. See `docs/upgrading.md`.
+
 ## 0.26.2 - 2026-12-18
 - On a phone, the actions a host adds through the `actions` slot of the message view show between the sender and the message instead of below it. Below the message they ended up under the bottom bar, because the frame filled the rest of the screen, so a host's links (such as the bookings of a mail in Trefpunt) seemed to be missing.
 - On a phone the message frame is as tall as its content (at least 320 px) instead of the rest of the viewport, so attachments and "Verplaatsen naar…" below a short mail stay visible. From `md` up nothing changes. See `docs/pages/messages.md#the-message-frame`.

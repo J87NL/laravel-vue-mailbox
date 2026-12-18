@@ -128,7 +128,7 @@ message, the other actions go to the folder.
 | `folderRole` | `MailboxFolder['role']` | The `folderRole` prop, picks "Markeer als spam" or "Geen spam" |
 | `spamSuggested` | `boolean` | The `spamSuggested` prop: also offers "Geen spam" on a suggested message in the inbox |
 | `variant` | `'toolbar' \| 'bar'` | `toolbar` (default): every control as above. `bar`: the compact bottom bar of the phone layout, with Reply, Forward, Archive and Delete as icon buttons and the other actions in an `OverflowMenu` |
-| `extraItems` | `MailboxMenuItem[]` | Extra entries for the "⋯" menu: after "Add to address book" in the `toolbar` variant (the message view passes Full screen and the notifications toggle), at the end in the `bar` variant |
+| `extraItems` | `MailboxMenuItem[]` | Extra entries for the "⋯" menu: after "Add to address book" in the `toolbar` variant (the message view passes Full screen, Show original and the notifications toggle), at the end in the `bar` variant |
 
 The default slot of the `toolbar` variant renders in the organising group, before the "⋯" menu.
 
@@ -145,7 +145,8 @@ the open folder with `aria-current="page"` and emits `navigate` on a plain click
 ## OverflowMenu
 
 `@mailbox/components/OverflowMenu.vue` is the "⋯" button of the phone layouts and of the message view's toolbar. It
-takes `items: MailboxMenuItem[]` and renders nothing without items. An item with `href` is an Inertia link, otherwise a
+takes `items: MailboxMenuItem[]` and renders nothing without items. An item with `href` is an Inertia link (with
+`external: true` a plain link that opens in a new tab with `rel="noopener noreferrer"`), otherwise a
 button that calls `onSelect`. An item with `icon` shows that icon of `@mailbox/icons` before its label, and `title`
 becomes its tooltip. An item with `checked` (`true` or `false`) is a `menuitemcheckbox` with `aria-checked` and a
 checkbox icon; its `onSelect` toggles the value. The
@@ -167,7 +168,7 @@ app.provide('mailboxMenu', (): MailboxMenuItem[] => [
 ]);
 ```
 
-`MailboxMenuItem` is `{ key: string, label: string, href?: string, onSelect?: () => void | Promise<void>, disabled?: boolean, icon?: string, title?: string, checked?: boolean }`.
+`MailboxMenuItem` is `{ key: string, label: string, href?: string, external?: boolean, onSelect?: () => void | Promise<void>, disabled?: boolean, icon?: string, title?: string, checked?: boolean }`.
 Without a provided function the menus show only the package's own entries.
 
 ## Types

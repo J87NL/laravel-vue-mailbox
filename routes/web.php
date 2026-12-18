@@ -10,6 +10,7 @@ use J87NL\VueMailbox\Http\Controllers\ContactController;
 use J87NL\VueMailbox\Http\Controllers\FolderController;
 use J87NL\VueMailbox\Http\Controllers\MessageActionController;
 use J87NL\VueMailbox\Http\Controllers\MessageController;
+use J87NL\VueMailbox\Http\Controllers\MessageSourceController;
 use J87NL\VueMailbox\Http\Controllers\NotificationController;
 use J87NL\VueMailbox\Http\Controllers\Settings\MailboxAccessController;
 use J87NL\VueMailbox\Http\Controllers\Settings\MailboxSettingsController;
@@ -105,6 +106,7 @@ Route::prefix(config('vue-mailbox.routes.prefix'))
                         ->middleware(sprintf('throttle:%s', VueMailboxServiceProvider::REFRESH_LIMITER))
                         ->name('folders.older');
                     Route::get('messages/{message}', [MessageController::class, 'show'])->name('messages.show');
+                    Route::get('messages/{message}/source', MessageSourceController::class)->name('messages.source');
                     Route::get('contacts', [ContactController::class, 'index'])->name('contacts.index');
                     Route::get('messages/{message}/attachments/{index}', [AttachmentController::class, 'download'])
                         ->whereNumber('index')

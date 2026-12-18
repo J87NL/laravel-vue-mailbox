@@ -61,6 +61,10 @@ function endpoint(string $name, Mailbox $mailbox): array
             'get',
             route('mailbox.messages.show', [$mailbox, $message]),
         ],
+        'messages.source' => [
+            'get',
+            route('mailbox.messages.source', [$mailbox, $message]),
+        ],
         'attachments.download' => [
             'get',
             route('mailbox.attachments.download', [$mailbox, $message, 0]),
@@ -218,6 +222,7 @@ function routeMatrix(): array
     $routes = [
         'folders.show' => 'read',
         'messages.show' => 'read',
+        'messages.source' => 'read',
         'attachments.download' => 'read',
         'attachments.preview' => 'read',
         'attachments.actions' => 'read',
@@ -341,15 +346,19 @@ it('allows only the manage routes on an inactive mailbox, and every route to adm
     ]);
 })->with(routeMatrix());
 
-it('does not resolve a message through another mailbox', function (): void {
+it('does not resolve a message through another mailbox', function (string $route, array $extra): void {
     $mine = mailbox();
     $other = mailbox(['name' => 'Other']);
     $message = storedMessage(folder($other), 1);
 
     $this->actingAs(member($mine, AccessLevel::Manage))
-        ->get(route('mailbox.messages.show', [$mine, $message]))
+        ->get(route($route, [$mine, $message, ...$extra]))
         ->assertNotFound();
-});
+})->with([
+    'message' => ['mailbox.messages.show', []],
+    'original' => ['mailbox.messages.source', []],
+    'attachment' => ['mailbox.attachments.download', [0]],
+]);
 
 it('lets a host gate its settings link on managing any mailbox', function (): void {
     config()->set('mailbox.access.admins', ['admin@example.com']);
