@@ -93,6 +93,7 @@ class MessageController extends Controller
             'nextUrl' => $this->messageUrl($mailbox, $neighbours['next'], $listQuery),
             'previousUrl' => $this->messageUrl($mailbox, $neighbours['previous'], $listQuery),
             'spam' => SpamBadge::for($message),
+            'sourceUrl' => route($routes.'messages.source', [$mailbox, $message]),
             'spamSuggested' => SpamSuggestion::offersNotJunk($mailbox, $message),
         ]);
     }

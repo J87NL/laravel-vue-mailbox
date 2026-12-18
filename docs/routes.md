@@ -48,6 +48,7 @@ mailbox, so a message of another mailbox answers `404`.
 | POST | `{mailbox}/folders/{folder}/refresh` | `mailbox.folders.refresh` | `accessMailbox`, `throttle:vue-mailbox-refresh` |
 | POST | `{mailbox}/folders/{folder}/older` | `mailbox.folders.older` | `accessMailbox`, `throttle:vue-mailbox-refresh` |
 | GET | `{mailbox}/messages/{message}` | `mailbox.messages.show` | `accessMailbox` |
+| GET | `{mailbox}/messages/{message}/source` | `mailbox.messages.source` | `accessMailbox` |
 | GET | `{mailbox}/messages/{message}/attachments/{index}` | `mailbox.attachments.download` | `accessMailbox` |
 | GET | `{mailbox}/messages/{message}/attachments/{index}/preview` | `mailbox.attachments.preview` | `accessMailbox` |
 | POST | `{mailbox}/messages/{message}/attachments/{index}/actions` | `mailbox.attachments.actions` | `accessMailbox`, then the action's own `authorize()`, `throttle:vue-mailbox-attachment-actions`, see [Attachment actions](attachment-actions.md) |

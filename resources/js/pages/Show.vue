@@ -46,6 +46,7 @@ const props = defineProps<{
     }
     nextUrl?: string | null
     previousUrl?: string | null
+    sourceUrl?: string | null
     spam?: SpamBadge | null
     spamSuggested?: boolean
 }>()
@@ -136,13 +137,18 @@ const topMenu = computed((): MailboxMenuItem[] => {
         items.push({ key: 'next', label: t('next_message'), icon: 'chevron-right', href: props.nextUrl })
     }
 
-    return [...items, ...notificationItems(), ...hostMenu()]
+    return [...items, ...sourceItems(), ...notificationItems(), ...hostMenu()]
 })
 
 const toolbarMenu = computed((): MailboxMenuItem[] => [
     { key: 'fullscreen', label: t('open_fullscreen'), icon: 'maximize-2', onSelect: openFullscreen },
+    ...sourceItems(),
     ...notificationItems(),
 ])
+
+function sourceItems(): MailboxMenuItem[] {
+    return props.sourceUrl ? [{ key: 'source', label: t('show_original'), title: t('show_original_hint'), icon: 'file-code', href: props.sourceUrl, external: true }] : []
+}
 
 function notificationItems(): MailboxMenuItem[] {
     if (notifications.state.value === 'unavailable') {

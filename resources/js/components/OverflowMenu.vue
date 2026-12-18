@@ -139,8 +139,23 @@ onBeforeUnmount(() => {
             @keydown.end.prevent="focusAt('last')"
         >
             <template v-for="item in items" :key="item.key">
+                <a
+                    v-if="item.href && item.external && !item.disabled"
+                    :href="item.href"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    role="menuitem"
+                    tabindex="-1"
+                    class="flex min-h-11 items-center gap-2 px-4 py-3 hover:bg-gray-100 focus:bg-gray-100 focus:outline-none dark:hover:bg-gray-800 dark:focus:bg-gray-800"
+                    :title="item.title"
+                    :data-menu-item="item.key"
+                    @click="close()"
+                >
+                    <MailboxIcon v-if="item.icon" :name="item.icon" />
+                    {{ item.label }}
+                </a>
                 <Link
-                    v-if="item.href && !item.disabled"
+                    v-else-if="item.href && !item.disabled"
                     :href="item.href"
                     role="menuitem"
                     tabindex="-1"

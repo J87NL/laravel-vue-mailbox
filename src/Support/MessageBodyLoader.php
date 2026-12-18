@@ -25,6 +25,11 @@ class MessageBodyLoader
         return $this->unlessGone($message, fn (): MailboxMessage => $this->fetch->handle($message));
     }
 
+    public function source(MailboxMessage $message): ?string
+    {
+        return $this->unlessGone($message, fn (): string => $this->fetch->source($message));
+    }
+
     public function attachment(MailboxMessage $message, int $index): ?Attachment
     {
         return $this->unlessGone($message, fn (): ?Attachment => $this->fetch->attachment($message, $index));

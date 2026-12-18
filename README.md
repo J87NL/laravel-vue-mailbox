@@ -10,7 +10,7 @@ Vue 3 / Inertia UI for [`j87nl/laravel-mailbox`](https://github.com/J87NL/larave
 ## Installation
 
 ```bash
-composer require j87nl/laravel-vue-mailbox:^0.26 -W
+composer require j87nl/laravel-vue-mailbox:^0.27 -W
 php artisan mailbox:install
 php artisan migrate
 ```
@@ -121,7 +121,7 @@ Browser notifications: the folder page and the message view have a "Meldingen aa
 
 Attachments: images (GIF, JPEG, PNG, WebP, SVG) and PDFs open in a preview dialog with Download and Close (`mailbox.attachments.preview`, inline with `nosniff`, other types `404`); other types download. An app can add its own actions per attachment, such as saving a copy to a document library, by listing classes that implement `J87NL\VueMailbox\Contracts\AttachmentAction` in `vue-mailbox.attachment_actions` (default none); see `docs/attachment-actions.md`. Each attachment is one split button: a file-type icon with the filename, and an icon-only segment per action with the action label as tooltip; an action class can name its icon with an optional `icon()` method.
 
-From `md` up the message view fills the viewport (on a phone the message is as tall as its content); it has a "Volledig scherm" item in its "⋯" menu that opens the message, with its actions, in a package-owned dialog (Esc or Close closes it). It needs no dialog component of the host; the host's `confirm` dialog must sit above `z-40`.
+From `md` up the message view fills the viewport (on a phone the message is as tall as its content); it has a "Volledig scherm" item in its "⋯" menu that opens the message, with its actions, in a package-owned dialog (Esc or Close closes it). It needs no dialog component of the host; the host's `confirm` dialog must sit above `z-40`. "Origineel bekijken" in the same menu opens the message with every header as plain text in a new tab (`mailbox.messages.source`); see `docs/pages/messages.md#show-original`.
 
 ## Routes
 

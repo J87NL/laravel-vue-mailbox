@@ -60,6 +60,8 @@ return [
     'selected_message' => 'bericht',
     'selected_messages' => 'berichten',
     'send_failed' => 'Bericht niet verzonden. De mailserver gaf: :error',
+    'show_original' => 'Origineel bekijken',
+    'show_original_hint' => 'Het bericht zoals het binnenkwam, met alle headers, in een nieuw tabblad',
     'signature_remove' => 'Handtekening weghalen',
     'signature_restore' => 'Handtekening terugzetten',
     'spam_allowlist' => 'Vertrouwde afzenders',

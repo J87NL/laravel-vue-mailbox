@@ -133,3 +133,39 @@ it('sets the seen flag on the server once the response is sent', function (): vo
 
     expect($remote->message(1)?->flags())->toContain(ImapFlag::Seen->value);
 });
+
+it('shows the original message with every header as sandboxed plain text, or downloads it', function (): void {
+    [$mailbox, $message, $remote] = newsletter();
+    $user = member($mailbox, AccessLevel::Read);
+
+    $this->actingAs($user)
+        ->get(route('mailbox.messages.show', [$mailbox, $message]))
+        ->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page
+            ->where('sourceUrl', route('mailbox.messages.source', [$mailbox, $message])));
+
+    $shown = $this->get(route('mailbox.messages.source', [$mailbox, $message]))->assertOk();
+    $download = $this->get(route('mailbox.messages.source', [$mailbox, $message, 'download' => 1]))->assertOk();
+
+    expect($shown->getContent())->toContain('Subject: Newsletter')
+        ->and($shown->getContent())->toContain('filename=report.pdf')
+        ->and($shown->headers->get('Content-Type'))->toBe('text/plain; charset=utf-8')
+        ->and($shown->headers->get('Content-Security-Policy'))->toBe("sandbox; default-src 'none'")
+        ->and($shown->headers->get('X-Content-Type-Options'))->toBe('nosniff')
+        ->and($shown->headers->get('Content-Disposition'))->toBe(sprintf('inline; filename="message-%d.eml"', $message->id))
+        ->and($download->headers->get('Content-Type'))->toBe('message/rfc822')
+        ->and($download->headers->get('Content-Disposition'))->toBe(sprintf('attachment; filename="message-%d.eml"', $message->id))
+        ->and($download->getContent())->toBe($shown->getContent())
+        ->and($remote->messageFetches)->toBe(1);
+});
+
+it('sends the user back to the folder when the original is gone from the server', function (): void {
+    [$mailbox, $message, $remote] = newsletter();
+    $remote->setMessages([]);
+
+    $this->actingAs(member($mailbox, AccessLevel::Read))
+        ->get(route('mailbox.messages.source', [$mailbox, $message]))
+        ->assertRedirect(route('mailbox.folders.show', [$mailbox, $message->mailbox_folder_id]))
+        ->assertSessionHas('error');
+
+    expect(MailboxMessage::query()->find($message->id))->toBeNull();
+});

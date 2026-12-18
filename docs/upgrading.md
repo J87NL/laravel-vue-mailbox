@@ -3,6 +3,18 @@
 Run `composer update j87nl/laravel-vue-mailbox` and read the section for every version you skip. The
 [changelog](https://github.com/J87NL/laravel-vue-mailbox/blob/main/CHANGELOG.md) lists every change.
 
+## From 0.26.2 to 0.27.0
+
+- Requires `j87nl/laravel-mailbox` ^0.19.6 for `FetchMessageBody::source()`. Update both packages together:
+
+  ```bash
+  composer update j87nl/laravel-mailbox j87nl/laravel-vue-mailbox
+  ```
+
+- New route `mailbox.messages.source` and prop `sourceUrl` on `mailbox/Inbox/Message`. Rebuild the frontend. An app
+  with a published copy of `pages/Show.vue` adds the `sourceUrl` prop and the `source` menu item from the package's
+  copy, or goes without "Origineel bekijken".
+
 ## From 0.26.1 to 0.26.2
 
 - Rebuild the frontend. An app with a published copy of `mailbox/Inbox/Message` (`pages/Show.vue`) moves the
