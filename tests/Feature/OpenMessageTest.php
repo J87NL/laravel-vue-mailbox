@@ -151,7 +151,7 @@ it('shows the original message with every header as sandboxed plain text, or dow
         ->and($shown->headers->get('Content-Type'))->toBe('text/plain; charset=utf-8')
         ->and($shown->headers->get('Content-Security-Policy'))->toBe("sandbox; default-src 'none'")
         ->and($shown->headers->get('X-Content-Type-Options'))->toBe('nosniff')
-        ->and($shown->headers->get('Content-Disposition'))->toBe(sprintf('inline; filename="message-%d.eml"', $message->id))
+        ->and($shown->headers->get('Content-Disposition'))->toBe('inline')
         ->and($download->headers->get('Content-Type'))->toBe('message/rfc822')
         ->and($download->headers->get('Content-Disposition'))->toBe(sprintf('attachment; filename="message-%d.eml"', $message->id))
         ->and($shown->getContent())->toEndWith($download->getContent())
@@ -192,6 +192,21 @@ it('decodes the main headers above the source, so an encoded subject is readable
         ->and($shown)->toContain(__('vue-mailbox::mailbox.show_original_raw')."\n")
         ->and($shown)->toContain('Subject: =?utf-8?B?QWZzcHJhYWsgdsOzw7NyIDEyLTEy?=')
         ->and($shown)->toEndWith('Hallo');
+});
+
+it('answers the in-app view with the gone message instead of a redirect when the original is gone', function (): void {
+    [$mailbox, $message, $remote] = newsletter();
+    $remote->setMessages([]);
+
+    $response = $this->actingAs(member($mailbox, AccessLevel::Read))
+        ->get(route('mailbox.messages.source', [$mailbox, $message]), ['X-Requested-With' => 'XMLHttpRequest'])
+        ->assertStatus(410)
+        ->assertHeader('Content-Type', 'text/plain; charset=utf-8')
+        ->assertHeader('X-Content-Type-Options', 'nosniff')
+        ->assertHeader('Cache-Control', 'no-store, private');
+
+    expect($response->getContent())->toBe(__('mailbox::mailbox.message_gone'))
+        ->and(MailboxMessage::query()->find($message->id))->toBeNull();
 });
 
 it('sends the user back to the folder when the original is gone from the server', function (): void {

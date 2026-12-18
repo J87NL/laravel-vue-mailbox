@@ -24,14 +24,22 @@ class MessageSourceController extends Controller
         $source = $loader->source($message->load('folder'));
 
         if (is_null($source)) {
-            return $loader->backToFolder($message);
+            // The page reads the source with fetch, which would follow a redirect to the folder page silently.
+            return $request->ajax()
+                ? response(__('mailbox::mailbox.message_gone'), 410, [
+                    'Cache-Control' => 'no-store, private',
+                    'Content-Type' => 'text/plain; charset=utf-8',
+                    'X-Content-Type-Options' => 'nosniff',
+                ])
+                : $loader->backToFolder($message);
         }
 
         $download = $request->boolean('download');
 
         return response($download ? $source : $this->withDecodedHeaders($source), 200, [
             'Cache-Control' => 'no-store, private',
-            'Content-Disposition' => sprintf('%s; filename="message-%d.eml"', $download ? 'attachment' : 'inline', $message->id),
+            // No file name when shown: with one, Safari offers the text as a .eml download instead of showing it.
+            'Content-Disposition' => $download ? sprintf('attachment; filename="message-%d.eml"', $message->id) : 'inline',
             'Content-Security-Policy' => "sandbox; default-src 'none'",
             'Content-Type' => $download ? 'message/rfc822' : 'text/plain; charset=utf-8',
             'X-Content-Type-Options' => 'nosniff',
@@ -49,7 +57,7 @@ class MessageSourceController extends Controller
             return $source;
         }
 
-        $divider = str_repeat('-', 72);
+        $divider = str_repeat('-', 40);
         $lines = array_map(fn (array $header): string => sprintf('%s: %s', ...$header), $headers);
 
         return implode("\n", [

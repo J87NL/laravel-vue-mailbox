@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.27.1 - 2026-12-19
+- "Origineel bekijken" shows the original in a dialog inside the app instead of a new tab, with "Origineel downloaden (.eml)" next to Close. From a web app on a phone's home screen the new tab did not open, and Safari offered the text as a `.eml` download because the response named a file. The shown text is now `Content-Disposition: inline` without a file name; `?download=1` still downloads `message-{id}.eml`. New component `@mailbox/components/MessageSource.vue`. A message that is gone answers the dialog's request with `410` and the `message_gone` text instead of a redirect, and closing the dialog then goes back to the folder. The dialog shows at most the first 500,000 characters and hides the download link in a home screen web app on iOS. See `docs/pages/messages.md#show-original`.
+- New translations `show_original_download`, `show_original_failed`, `show_original_loading` and `show_original_truncated`.
+
 ## 0.27.0 - 2026-12-18
 - New "Origineel bekijken" in the "⋯" menu of the message view (toolbar, and header on a phone): opens the message as the server keeps it, with every header and the undecoded body, as sandboxed plain text in a new tab, with Subject, From, To, Cc, Date and Message-ID decoded above it (an encoded `=?utf-8?B?…?=` subject is unreadable otherwise), so a user can check what a sender actually wrote (for example whether a date in the subject was typed by the sender). Route `mailbox.messages.source` (`GET {mailbox}/messages/{message}/source`, `accessMailbox`, `?download=1` for a `.eml`), new prop `sourceUrl`. See `docs/pages/messages.md#show-original`.
 - `MailboxMenuItem` has `external?: boolean`: an `href` item with it is a plain link that opens in a new tab.

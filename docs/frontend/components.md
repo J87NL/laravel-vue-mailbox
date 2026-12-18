@@ -142,6 +142,16 @@ the viewport grows to `md`. While open it locks page scrolling, makes the rest o
 folder. A failed "Map toevoegen" keeps the drawer open with the error (`preserveState: 'errors'`). `FolderList` marks
 the open folder with `aria-current="page"` and emits `navigate` on a plain click of a folder.
 
+## MessageSource
+
+`@mailbox/components/MessageSource.vue` is the "Origineel bekijken" dialog of the message view. Props: `open` and `url`
+(the `sourceUrl` prop of the page); it emits `close`, and `gone` when the server answers `410` because the message is
+gone (the message view then goes back to the folder on close). While open it fetches the URL with `X-Requested-With:
+XMLHttpRequest` and shows the text, at most 500,000 characters, in a scrollable `<pre>` (`data-mailbox-source`), with
+a link to `?download=1` (hidden in a home screen web app on iOS) and a Close button; a longer text gets the
+`show_original_truncated` notice. A response that is not `text/plain`, or another error status than `410`, shows
+`show_original_failed`; a reopen or a new `url` ignores the answer of an earlier fetch.
+
 ## OverflowMenu
 
 `@mailbox/components/OverflowMenu.vue` is the "⋯" button of the phone layouts and of the message view's toolbar. It
