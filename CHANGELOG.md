@@ -4,7 +4,7 @@
 - Messages can be dragged from the message list onto a folder in the folder list to move them there, on a screen from `md` up. A row that is not selected drags only itself, a selected row drags the whole selection. In the conversation view the whole conversation in the folder moves, like the bulk action "Verplaatsen"; while a search or filter is active only the dragged messages move. The open folder takes no drop, and the folder under the pointer is highlighted. On a phone nothing changes: long-press selection and the bulk action stay the way to move. See `docs/pages/folders.md#dragging-messages-to-a-folder`.
 - New action `move_listed` on the existing `mailbox.messages.actions` route. It moves the given messages of one folder, expanded to their conversation in that folder by the same rules as the bulk actions of `MessagesTable`, to `folder_id`, which must be another selectable folder of the mailbox (`404` otherwise). Messages from more than one folder answer `422`.
 - New prop `moveUrl` on `mailbox/Index`: the `mailbox.messages.actions` URL, `null` without `workInMailbox` or while syncing.
-- `FolderList` has the prop `acceptsDrop` and emits `drop` with `{folder, ids}`. `MessagesTable::listedMessages()` is public.
+- `FolderList` has the prop `acceptsDrop` and emits `drop` with `{folder, ids}`.
 - Requires `tranquil-tools/laravel-vue-table-builder` ^1.35 for `draggableRows`. See `docs/upgrading.md`.
 
 ## 0.27.1 - 2026-12-19

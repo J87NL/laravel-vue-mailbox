@@ -21,6 +21,7 @@ use J87NL\Mailbox\Models\MailboxFolder;
 use J87NL\Mailbox\Models\MailboxMessage;
 use J87NL\Mailbox\Support\DisplayTime;
 use J87NL\VueMailbox\Support\FolderListQuery;
+use J87NL\VueMailbox\Support\ListedMessages;
 use J87NL\VueMailbox\Support\ShortDate;
 use J87NL\VueMailbox\Support\SpamBadge;
 use J87NL\VueMailbox\Support\SpamSuggestion;
@@ -61,7 +62,7 @@ final class MessagesTable extends MailboxTable
     {
         return [
             'folder' => $this->folder->id,
-            'grouped' => $this->grouped ?? ! $this->filtering(),
+            'grouped' => $this->listsGrouped(),
         ];
     }
 
@@ -126,7 +127,7 @@ final class MessagesTable extends MailboxTable
 
     public function groupsConversations(): bool
     {
-        return $this->conversations() && ! $this->filtering();
+        return $this->conversations() && ! FolderListQuery::filtering(request());
     }
 
     public function configure(TableBuilder $table): void
@@ -268,50 +269,19 @@ final class MessagesTable extends MailboxTable
      * @param  array<int, int|string>  $ids
      * @return Collection<int, MailboxMessage>
      */
-    public function listedMessages(array $ids): Collection
+    private function listedMessages(array $ids): Collection
     {
-        $selected = MailboxMessage::query()
-            ->whereBelongsTo($this->folder, 'folder')
-            ->whereKey($ids)
-            ->with('folder')
-            ->get();
+        return app(ListedMessages::class)->expand($this->folder->mailbox, $this->folder, $ids, $this->listsGrouped());
+    }
 
-        $threads = $selected->pluck('thread_key')->filter()->unique()->values()->all();
-
-        if (! $this->conversations() || ! ($this->grouped ?? ! $this->filtering()) || $threads === []) {
-            return $selected;
-        }
-
-        return MailboxMessage::query()
-            ->whereBelongsTo($this->folder, 'folder')
-            ->where(function (Builder $query) use ($ids, $threads): void {
-                $query->whereKey($ids)
-                    ->orWhereIn('thread_key', $threads);
-            })
-            ->with('folder')
-            ->get();
+    private function listsGrouped(): bool
+    {
+        return $this->grouped ?? ! FolderListQuery::filtering(request());
     }
 
     private function showsSuggestedSpam(): bool
     {
-        return ($this->activeFilters()['spam_status'] ?? null) === SpamStatus::Suggested->value;
-    }
-
-    private function filtering(): bool
-    {
-        return collect($this->activeFilters())
-            ->flatten()
-            ->contains(fn (mixed $value): bool => is_scalar($value) && trim((string) $value) !== '');
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function activeFilters(): array
-    {
-        $filters = request()->query(sprintf('%s_filter', self::NAME));
-
-        return is_array($filters) ? $filters : [];
+        return (FolderListQuery::filters(request())['spam_status'] ?? null) === SpamStatus::Suggested->value;
     }
 
     private function conversations(): bool
