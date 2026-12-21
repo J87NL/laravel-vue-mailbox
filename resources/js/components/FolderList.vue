@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3'
-import { ref } from 'vue'
+import { onBeforeUnmount, ref } from 'vue'
 import { carriesDraggedRows, readDraggedRowKeys, type DraggedRowKey } from '@table-builder/lib/row-drag'
 import { useMailboxTranslations } from '../translations'
 import type { MailboxFolder } from '../types'
@@ -19,6 +19,23 @@ const emit = defineEmits<{
 const { t } = useMailboxTranslations()
 
 const dropTargetId = ref<number | null>(null)
+
+function highlight(folder: MailboxFolder): void {
+    if (dropTargetId.value === null) {
+        window.addEventListener('dragend', clearHighlight)
+        window.addEventListener('drop', clearHighlight)
+    }
+
+    dropTargetId.value = folder.id
+}
+
+function clearHighlight(): void {
+    dropTargetId.value = null
+    window.removeEventListener('dragend', clearHighlight)
+    window.removeEventListener('drop', clearHighlight)
+}
+
+onBeforeUnmount(clearHighlight)
 
 function navigate(event: MouseEvent): void {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
@@ -43,7 +60,7 @@ function dragOver(folder: MailboxFolder, event: DragEvent): void {
         event.dataTransfer.dropEffect = 'move'
     }
 
-    dropTargetId.value = folder.id
+    highlight(folder)
 }
 
 function dragLeave(folder: MailboxFolder, event: DragEvent): void {
@@ -53,7 +70,7 @@ function dragLeave(folder: MailboxFolder, event: DragEvent): void {
         return
     }
 
-    dropTargetId.value = null
+    clearHighlight()
 }
 
 function drop(folder: MailboxFolder, event: DragEvent): void {
@@ -62,7 +79,7 @@ function drop(folder: MailboxFolder, event: DragEvent): void {
     }
 
     event.preventDefault()
-    dropTargetId.value = null
+    clearHighlight()
 
     const ids = readDraggedRowKeys(event.dataTransfer)
 

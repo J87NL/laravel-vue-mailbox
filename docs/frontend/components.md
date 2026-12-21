@@ -41,7 +41,8 @@ Renders `folders` as a list of Inertia links, indented by `depth`, with the unre
 
 With `acceptsDrop` every folder but the active one is a drop target for rows dragged out of a `TableBuilder` with
 `draggableRows`: on `dragover` with the table builder's `TABLE_BUILDER_ROWS_MIME` it accepts the drop and gets a blue
-ring (`data-mailbox-drop-target`), and on `drop` it emits `drop` with `{folder, ids}`, the dragged row keys. Without
+ring (`data-mailbox-drop-target`) until the pointer leaves it or the drag ends anywhere, also on Esc, and on `drop` it
+emits `drop` with `{folder, ids}`, the dragged row keys. Without
 `acceptsDrop` it ignores drags, as in the `FolderSheet` and on the other pages. See
 [Dragging messages to a folder](../pages/folders.md#dragging-messages-to-a-folder).
 

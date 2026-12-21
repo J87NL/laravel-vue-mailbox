@@ -155,7 +155,7 @@ them there. The default page passes `draggable-rows` to the `TableBuilder` (see 
 [draggable rows](https://github.com/comfycodersbv/laravel-vue-table-builder/blob/main/docs/vue-component.md#dragging-rows-out-of-the-table))
 and `accepts-drop` to the `FolderList`, both only while `moveUrl` is set and the screen is not a phone.
 
-- A row that is not selected drags only itself; a selected row drags the whole selection.
+- A row that is not selected drags only itself; a selected row drags the selected messages of the current page.
 - The folder under the pointer gets a blue ring. The open folder takes no drop. `folders` only holds selectable
   folders, so every other folder does.
 - On the drop the page posts `action` `move_listed` with the dragged `ids` and the folder as `folder_id` to `moveUrl`,
