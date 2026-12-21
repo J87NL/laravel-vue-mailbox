@@ -96,6 +96,7 @@ screen gets no notification while the tab is visible and has focus. See [Browser
 | `folders` | `MailboxFolder[]` | Selectable folders of the mailbox, see below |
 | `mailbox` | `object` | `email`, `id`, `name` of the mailbox |
 | `mailboxes` | `MailboxSummary[]` | Active mailboxes the user can open, sorted by name, with the unread count of their inbox (`unseen`); empty when `vue-mailbox.mailbox_switcher` is `false` |
+| `moveUrl` | `string \| null` | `mailbox.messages.actions` URL, `null` without `workInMailbox` and while syncing, see [Dragging messages to a folder](#dragging-messages-to-a-folder) |
 | `olderMessagesUrl` | `string \| null` | `mailbox.folders.older` URL when the server holds older messages of the open folder than are stored and the folder is not `older_exhausted`, otherwise `null`, see [Older messages](#older-messages) |
 | `refreshUrl` | `string \| null` | `mailbox.folders.refresh` URL of the open folder, `null` while syncing |
 | `settingsUrl` | `string \| null` | Settings URL, `null` without `manageMailbox` |
@@ -146,6 +147,26 @@ With the conversation view of the mailbox on, the table shows one row per conver
 
 Columns, the spam badge and the "Voorstellen" filter, bulk actions and row styling are described in
 [Tables](../tables.md#messagestable).
+
+## Dragging messages to a folder
+
+On a screen from `md` up, a writer can drag messages from the message list onto a folder in the folder list to move
+them there. The default page passes `draggable-rows` to the `TableBuilder` (see its
+[draggable rows](https://github.com/comfycodersbv/laravel-vue-table-builder/blob/main/docs/vue-component.md#dragging-rows-out-of-the-table))
+and `accepts-drop` to the `FolderList`, both only while `moveUrl` is set and the screen is not a phone.
+
+- A row that is not selected drags only itself; a selected row drags the whole selection.
+- The folder under the pointer gets a blue ring. The open folder takes no drop. `folders` only holds selectable
+  folders, so every other folder does.
+- On the drop the page posts `action` `move_listed` with the dragged `ids` and the folder as `folder_id` to `moveUrl`,
+  with the query string of the list, so the server sees the same search and filter as the table. It reloads `table`
+  and `folders` with `preserveScroll`, and remounts the table, which clears the selection, like after the bulk action
+  "Verplaatsen".
+- In the conversation view a dragged row moves every message of its conversation in the folder, the same as the bulk
+  action. While a search or filter is active only the dragged messages move. See
+  [Message actions](#message-actions).
+
+On a phone the browser offers no drag, and long-press selection with the bulk action stays the way to move messages.
 
 ## On a phone
 
@@ -213,9 +234,9 @@ core action, see [message actions](https://github.com/J87NL/laravel-mailbox/blob
 
 | Field | Rules |
 |---|---|
-| `action` | required, one of `archive`, `delete`, `delete_conversation`, `flag`, `junk`, `move`, `move_conversation`, `not_junk`, `read`, `unflag`, `unread` |
+| `action` | required, one of `archive`, `delete`, `delete_conversation`, `flag`, `junk`, `move`, `move_conversation`, `move_listed`, `not_junk`, `read`, `unflag`, `unread` |
 | `ids` | required array of message ids, at most 500 |
-| `folder_id` | required when `action` is `move` or `move_conversation`, a folder of the same mailbox |
+| `folder_id` | required when `action` is `move`, `move_conversation` or `move_listed`, a folder of the same mailbox |
 | `open_next` | optional boolean, only used by `archive` of a single message, see below |
 
 Ids of messages in other mailboxes are ignored. A `folder_id` of another mailbox answers `404`.
@@ -234,6 +255,13 @@ without the limit of 50. It moves the open message and every message of the conv
 drafts folders, also from Sent, and leaves the messages already in the target folder alone. Without the conversation
 view, or for a message without a conversation key, it moves only that message. It goes through the core
 `MoveMessages`.
+
+`move_listed` moves rows of the message list, as [dragging to a folder](#dragging-messages-to-a-folder) does: `ids`
+holds messages of one folder, anything else answers `422`. Like the bulk actions of the table, it adds every message of
+the same conversation in that folder when the mailbox has the conversation view on and the query string of the request
+holds no active `messages_filter`; otherwise it moves only the given messages. `folder_id` must be another selectable
+folder of the mailbox; the open folder, a folder that is not selectable or a folder of another mailbox answers `404`.
+It goes through the core `MoveMessages` and redirects to the folder of the messages with the list query.
 
 `junk` ("Markeer als spam") and `not_junk` ("Geen spam") call the core `MarkJunk`: `junk` sets the IMAP keyword
 `$Junk` and moves the messages to the junk folder, `not_junk` sets `$NotJunk` and moves them to the inbox. Both are

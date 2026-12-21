@@ -5,7 +5,7 @@ Vue 3 / Inertia UI for [`j87nl/laravel-mailbox`](https://github.com/J87NL/larave
 ## Requirements
 
 - PHP 8.4+, Laravel with Inertia (v2 or v3) and Vue 3
-- `tranquil-tools/laravel-vue-form-builder` and `tranquil-tools/laravel-vue-table-builder`, with their `@form-builder` and `@table-builder` Vite aliases
+- `tranquil-tools/laravel-vue-form-builder` and `tranquil-tools/laravel-vue-table-builder` ^1.35, with their `@form-builder` and `@table-builder` Vite aliases
 
 ## Installation
 
@@ -95,7 +95,7 @@ The default pages read their texts from the Inertia prop `vue_mailbox_translatio
 
 | Page (`vue-mailbox.pages.*`) | Props |
 |---|---|
-| `mailbox/Index` | `composeUrl`, `contactsUrl`, `folder` (`id`, `label`, `name`, `role`, `syncs`) or null, `folderDestroyUrl`, `folderForm`, `folders`, `mailbox`, `mailboxes`, `olderMessagesUrl`, `refreshUrl`, `settingsUrl`, `syncNotice`, `syncing`, `table` |
+| `mailbox/Index` | `composeUrl`, `contactsUrl`, `folder` (`id`, `label`, `name`, `role`, `syncs`) or null, `folderDestroyUrl`, `folderForm`, `folders`, `mailbox`, `mailboxes`, `moveUrl`, `olderMessagesUrl`, `refreshUrl`, `settingsUrl`, `syncNotice`, `syncing`, `table` |
 | `mailbox/Show` | `actionsUrl`, `attachmentActions`, `attachments`, `backUrl`, `composeUrl`, `contactUrl`, `conversation`, `folders`, `hasRemoteImages`, `history`, `html`, `imageOrigin`, `mailbox`, `message`, `remoteImages`, `spam`, `spamSuggested` |
 | `mailbox/Compose` | `backUrl`, `folders`, `form`, `mailbox`, `mode` |
 | `mailbox/Contacts/Index` | `backUrl`, `createUrl`, `folders`, `mailbox`, `table` |

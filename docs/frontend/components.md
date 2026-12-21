@@ -33,10 +33,22 @@ Renders `folders` as a list of Inertia links, indented by `depth`, with the unre
 |---|---|---|
 | `folders` | `MailboxFolder[]` | The `folders` prop of the mailbox pages |
 | `activeId` | `number` (optional) | Id of the folder to highlight |
+| `acceptsDrop` | `boolean` (optional) | Makes the other folders drop targets for dragged message rows, see below |
 
 ```vue
 <FolderList :folders="folders" :active-id="folder?.id" />
 ```
+
+With `acceptsDrop` every folder but the active one is a drop target for rows dragged out of a `TableBuilder` with
+`draggableRows`: on `dragover` with the table builder's `TABLE_BUILDER_ROWS_MIME` it accepts the drop and gets a blue
+ring (`data-mailbox-drop-target`), and on `drop` it emits `drop` with `{folder, ids}`, the dragged row keys. Without
+`acceptsDrop` it ignores drags, as in the `FolderSheet` and on the other pages. See
+[Dragging messages to a folder](../pages/folders.md#dragging-messages-to-a-folder).
+
+| Event | Payload | Fired when |
+|---|---|---|
+| `navigate` | none | A folder is clicked without a modifier key |
+| `drop` | `{folder, ids}` | Rows are dropped on a folder, with `acceptsDrop` set |
 
 ## AttachmentButton
 

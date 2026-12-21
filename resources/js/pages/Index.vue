@@ -5,6 +5,7 @@ import Form from '@form-builder/components/Form.vue'
 import type { FormSchema } from '@form-builder/types/form-builder'
 import TableBuilder from '@table-builder/components/TableBuilder.vue'
 import { DEFAULT_ROW_ACTION_ICONS } from '@table-builder/lib/row-action-icons'
+import type { DraggedRowKey } from '@table-builder/lib/row-drag'
 import { useMailboxConfirm } from '@mailbox/confirm'
 import type { TableData } from '@table-builder/types/table-builder'
 import FolderList from '@mailbox/components/FolderList.vue'
@@ -28,6 +29,7 @@ const props = defineProps<{
     folders: MailboxFolder[]
     mailbox: MailboxSummary
     mailboxes: MailboxSummary[]
+    moveUrl?: string | null
     olderMessagesUrl?: string | null
     refreshUrl?: string | null
     settingsUrl: string | null
@@ -179,6 +181,23 @@ let pressStart: { x: number, y: number } | null = null
 let suppressClick = false
 
 const canSelect = computed(() => (props.table?.bulkActions?.length ?? 0) > 0 && (props.table?.data?.length ?? 0) > 0)
+
+const dragsMessages = computed(() => !mobile.value && Boolean(props.moveUrl))
+
+function moveDropped({ folder, ids }: { folder: MailboxFolder; ids: DraggedRowKey[] }): void {
+    if (!props.moveUrl || !dragsMessages.value) {
+        return
+    }
+
+    router.post(`${props.moveUrl}${window.location.search}`, { action: 'move_listed', ids, folder_id: folder.id }, {
+        only: ['table', 'folders'],
+        preserveScroll: true,
+        preserveState: true,
+        onSuccess: () => {
+            tableKey.value++
+        },
+    })
+}
 
 const otherMailboxes = computed(() => props.mailboxes.filter((item) => item.id !== props.mailbox.id && item.url))
 
@@ -354,7 +373,7 @@ function switchMailbox(event: Event): void {
         <aside class="hidden w-60 shrink-0 flex-col gap-4 md:flex">
             <Link v-if="composeUrl" :href="composeUrl" :class="[ui.primaryButton, 'w-full']">{{ t('compose') }}</Link>
 
-            <FolderList :folders="folders" :active-id="folder?.id" />
+            <FolderList :folders="folders" :active-id="folder?.id" :accepts-drop="dragsMessages" @drop="moveDropped" />
 
             <Link :href="contactsUrl" class="rounded-md px-2 py-1.5 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800">
                 {{ t('contacts') }}
@@ -455,7 +474,7 @@ function switchMailbox(event: Event): void {
                 @pointercancel="cancelPress"
                 @contextmenu="onContextMenu"
             >
-                <TableBuilder :key="tableKey" :table="table" :only="['table', 'folders']" :confirm="confirm" :row-action-icons="DEFAULT_ROW_ACTION_ICONS" grid-class="grid-cols-1">
+                <TableBuilder :key="tableKey" :table="table" :only="['table', 'folders']" :confirm="confirm" :row-action-icons="DEFAULT_ROW_ACTION_ICONS" :draggable-rows="dragsMessages" grid-class="grid-cols-1">
                     <template #tile="{ row }">
                         <div class="flex min-w-0 items-center gap-2" data-mailbox-row-top>
                             <span
