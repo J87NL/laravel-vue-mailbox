@@ -3,6 +3,21 @@
 Run `composer update j87nl/laravel-vue-mailbox` and read the section for every version you skip. The
 [changelog](https://github.com/J87NL/laravel-vue-mailbox/blob/main/CHANGELOG.md) lists every change.
 
+## From 0.27.1 to 0.28.0
+
+- Requires `tranquil-tools/laravel-vue-table-builder` ^1.35 for `draggableRows`. Update both packages together and
+  rebuild the frontend:
+
+  ```bash
+  composer update tranquil-tools/laravel-vue-table-builder j87nl/laravel-vue-mailbox
+  ```
+
+- New prop `moveUrl` on `mailbox/Index` and new action `move_listed` on the existing `mailbox.messages.actions` route.
+  An app with a published copy of `pages/Index.vue` takes `moveUrl`, `dragsMessages` and `moveDropped` from the
+  package's copy, and passes `:draggable-rows="dragsMessages"` to `TableBuilder` and `:accepts-drop="dragsMessages"
+  @drop="moveDropped"` to `FolderList`, or goes without dragging messages to a folder.
+- No new translations.
+
 ## From 0.27.0 to 0.27.1
 
 - Rebuild the frontend. An app with a published copy of `pages/Show.vue` takes the `source` menu item (now

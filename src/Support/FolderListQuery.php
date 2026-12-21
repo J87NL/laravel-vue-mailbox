@@ -19,4 +19,21 @@ class FolderListQuery
             ->filter(fn (mixed $value, int|string $key): bool => Str::startsWith((string) $key, sprintf('%s_', MessagesTable::NAME)))
             ->all();
     }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function filters(Request $request): array
+    {
+        $filters = $request->query(sprintf('%s_filter', MessagesTable::NAME));
+
+        return is_array($filters) ? $filters : [];
+    }
+
+    public static function filtering(Request $request): bool
+    {
+        return collect(self::filters($request))
+            ->flatten()
+            ->contains(fn (mixed $value): bool => is_scalar($value) && trim((string) $value) !== '');
+    }
 }

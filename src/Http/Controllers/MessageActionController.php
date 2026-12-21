@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace J87NL\VueMailbox\Http\Controllers;
 
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -19,6 +20,7 @@ use J87NL\Mailbox\Models\Mailbox;
 use J87NL\Mailbox\Models\MailboxMessage;
 use J87NL\VueMailbox\Support\ConversationMessages;
 use J87NL\VueMailbox\Support\FolderListQuery;
+use J87NL\VueMailbox\Support\ListedMessages;
 use J87NL\VueMailbox\Support\MessageNeighbours;
 use J87NL\VueMailbox\Support\SpamSuggestion;
 
@@ -37,6 +39,7 @@ class MessageActionController extends Controller
                     'junk',
                     'move',
                     'move_conversation',
+                    'move_listed',
                     'not_junk',
                     'read',
                     'unflag',
@@ -44,7 +47,7 @@ class MessageActionController extends Controller
                 ]),
             ],
             'folder_id' => [
-                'required_if:action,move,move_conversation',
+                'required_if:action,move,move_conversation,move_listed',
                 'nullable',
                 'integer',
             ],
@@ -82,6 +85,7 @@ class MessageActionController extends Controller
             'not_junk' => app(MarkJunk::class)->notJunk($mailbox, $messages, $user),
             'move' => app(MoveMessages::class)->handle($messages, $mailbox->folders()->findOrFail($data['folder_id']), $user),
             'move_conversation' => app(MoveMessages::class)->handle(app(ConversationMessages::class)->toMove($mailbox, $messages->sole()), $mailbox->folders()->findOrFail($data['folder_id']), $user),
+            'move_listed' => $this->moveListed($request, $mailbox, $messages, (int) $data['folder_id']),
             'read' => app(MarkMessages::class)->read($messages, $user),
             'unflag' => app(MarkMessages::class)->unflag($messages, $user),
             'unread' => app(MarkMessages::class)->unread($messages, $user),
@@ -122,6 +126,23 @@ class MessageActionController extends Controller
             && $messages->count() === 1;
     }
 
+    /**
+     * @param  EloquentCollection<int, MailboxMessage>  $messages
+     */
+    private function moveListed(Request $request, Mailbox $mailbox, EloquentCollection $messages, int $folderId): int
+    {
+        $source = $messages->firstOrFail()->folder;
+
+        $target = $mailbox->folders()
+            ->where('selectable', true)
+            ->whereKeyNot($source->id)
+            ->findOrFail($folderId);
+
+        $listed = app(ListedMessages::class)->expand($mailbox, $source, $messages->modelKeys(), ! FolderListQuery::filtering($request));
+
+        return app(MoveMessages::class)->handle($listed, $target, $request->user());
+    }
+
     private function isConversationAction(string $action): bool
     {
         return in_array($action, [
@@ -140,6 +161,10 @@ class MessageActionController extends Controller
                 FolderRole::Drafts,
                 FolderRole::Sent,
             ], true));
+        }
+
+        if ($action === 'move_listed') {
+            return $messages->isNotEmpty() && $messages->pluck('mailbox_folder_id')->unique()->count() === 1;
         }
 
         if ($action === 'not_junk') {
