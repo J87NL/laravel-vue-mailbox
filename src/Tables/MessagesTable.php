@@ -168,18 +168,18 @@ final class MessagesTable extends MailboxTable
             ->bulkActionsAlwaysVisible()
             ->selectionNoun(__('vue-mailbox::mailbox.selected_message'), __('vue-mailbox::mailbox.selected_messages'))
             ->selectionPreset(__('vue-mailbox::mailbox.select_unread'), fn (MailboxMessage $message): bool => $this->isUnread($message), icon: 'list-checks')
-            ->bulkAction(__('mailbox::mailbox.archive'), before: fn (array $ids): int => app(ArchiveMessages::class)->handle($mailbox, $this->messages($ids), auth()->user()), button: true, icon: 'archive')
-            ->bulkAction(__('mailbox::mailbox.delete'), before: fn (array $ids): int => app(DeleteMessages::class)->handle($mailbox, $this->messages($ids), auth()->user()), confirm: $mailbox->confirm_delete ? __('mailbox::mailbox.delete_confirm') : false, button: true, icon: 'trash')
+            ->bulkAction(__('mailbox::mailbox.archive'), before: fn (array $ids): int => app(ArchiveMessages::class)->handle($mailbox, $this->listedMessages($ids), auth()->user()), button: true, icon: 'archive')
+            ->bulkAction(__('mailbox::mailbox.delete'), before: fn (array $ids): int => app(DeleteMessages::class)->handle($mailbox, $this->listedMessages($ids), auth()->user()), confirm: $mailbox->confirm_delete ? __('mailbox::mailbox.delete_confirm') : false, button: true, icon: 'trash')
             ->bulkAction(__('vue-mailbox::mailbox.bulk_mark_read'), before: function (array $ids): void {
-                app(MarkMessages::class)->read($this->messages($ids), auth()->user());
+                app(MarkMessages::class)->read($this->listedMessages($ids), auth()->user());
             }, button: true, icon: 'mail-open')
             ->bulkAction(__('vue-mailbox::mailbox.bulk_mark_unread'), before: function (array $ids): void {
-                app(MarkMessages::class)->unread($this->messages($ids), auth()->user());
+                app(MarkMessages::class)->unread($this->listedMessages($ids), auth()->user());
             }, button: true, icon: 'mail')
             ->bulkAction(
                 __('vue-mailbox::mailbox.bulk_move'),
                 before: fn (array $ids, ?string $choice): int => app(MoveMessages::class)->handle(
-                    $this->messages($ids),
+                    $this->listedMessages($ids),
                     $mailbox->folders()->findOrFail((int) $choice),
                     auth()->user(),
                 ),
@@ -197,7 +197,7 @@ final class MessagesTable extends MailboxTable
         $mailbox = $this->folder->mailbox;
 
         if ($this->folder->role === FolderRole::Junk) {
-            $table->bulkAction(__('mailbox::mailbox.mark_not_junk'), before: fn (array $ids): int => app(MarkJunk::class)->notJunk($mailbox, $this->messages($ids), auth()->user()), button: true, icon: 'shield-check');
+            $table->bulkAction(__('mailbox::mailbox.mark_not_junk'), before: fn (array $ids): int => app(MarkJunk::class)->notJunk($mailbox, $this->listedMessages($ids), auth()->user()), button: true, icon: 'shield-check');
 
             return;
         }
@@ -209,7 +209,7 @@ final class MessagesTable extends MailboxTable
             return;
         }
 
-        $table->bulkAction(__('vue-mailbox::mailbox.bulk_mark_junk'), before: fn (array $ids): int => app(MarkJunk::class)->junk($mailbox, $this->messages($ids), auth()->user()), button: true, icon: 'shield-alert');
+        $table->bulkAction(__('vue-mailbox::mailbox.bulk_mark_junk'), before: fn (array $ids): int => app(MarkJunk::class)->junk($mailbox, $this->listedMessages($ids), auth()->user()), button: true, icon: 'shield-alert');
 
         if ($this->folder->role !== FolderRole::Inbox || ! $mailbox->spamFilterMode()->isActive() || ! $this->showsSuggestedSpam()) {
             return;
@@ -224,7 +224,7 @@ final class MessagesTable extends MailboxTable
     private function releaseSuggested(array $ids): int
     {
         $mailbox = $this->folder->mailbox;
-        $suggested = $this->messages($ids)
+        $suggested = $this->listedMessages($ids)
             ->filter(fn (MailboxMessage $message): bool => SpamSuggestion::offersNotJunk($mailbox, $message))
             ->values();
 
@@ -268,7 +268,7 @@ final class MessagesTable extends MailboxTable
      * @param  array<int, int|string>  $ids
      * @return Collection<int, MailboxMessage>
      */
-    private function messages(array $ids): Collection
+    public function listedMessages(array $ids): Collection
     {
         $selected = MailboxMessage::query()
             ->whereBelongsTo($this->folder, 'folder')
@@ -278,7 +278,7 @@ final class MessagesTable extends MailboxTable
 
         $threads = $selected->pluck('thread_key')->filter()->unique()->values()->all();
 
-        if (! $this->conversations() || $this->grouped === false || $threads === []) {
+        if (! $this->conversations() || ! ($this->grouped ?? ! $this->filtering()) || $threads === []) {
             return $selected;
         }
 

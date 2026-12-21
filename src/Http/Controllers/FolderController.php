@@ -163,6 +163,7 @@ class FolderController extends Controller
                 'name' => $mailbox->name,
             ],
             'mailboxes' => fn (): array => config('vue-mailbox.mailbox_switcher', true) ? $this->tree->mailboxes() : [],
+            'moveUrl' => $canWork && ! is_null($folder) ? route($routes.'messages.actions', $mailbox) : null,
             'olderMessagesUrl' => fn (): ?string => $this->hasOlderMessages($folder) ? route($routes.'folders.older', [$mailbox, $folder]) : null,
             'refreshUrl' => is_null($folder) ? null : route($routes.'folders.refresh', [$mailbox, $folder]),
             'settingsUrl' => Gate::allows('manageMailbox', $mailbox) ? route($routes.'settings.edit', $mailbox) : null,
